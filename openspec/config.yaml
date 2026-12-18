@@ -1,0 +1,24 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  grabd is a Chrome extension (Manifest V3) that takes a screenshot of the current tab
+  and saves it as a PNG.
+  Three capture modes, in build order: the visible part, a selection the user drags, the
+  entire page (scroll, capture each screen, stitch).
+  Simplicity is the product: no editor, no annotation, no PDF, no upload or share link.
+  Every new screen, setting or permission must justify itself against the three modes.
+  Local only: no account, no sync, no network calls, no remote code, no telemetry.
+  Full-page capture uses chrome.tabs.captureVisibleTab and stitching, never
+  chrome.debugger: the debugger shows a warning bar and a frightening permission.
+  Inspired by the common screenshot-extension workflow; never copy another extension's
+  code, UI, wording or assets.
+
+rules:
+  proposal:
+    - Include a "Non-goals" section
+    - Name every Chrome permission the change adds and why
+  specs:
+    - Terse requirements; let Given/When/Then scenarios carry the detail
+  tasks:
+    - Atomic tasks with file paths and a verification step each
