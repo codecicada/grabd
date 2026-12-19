@@ -3,12 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 import { renderMenu } from "./render";
 
 describe("renderMenu", () => {
-  it("lists the visible part, then the selection, and no other mode", () => {
+  it("lists the visible part, the selection, then the entire page, and no other mode", () => {
     const root = document.createElement("div");
     renderMenu(root, true, () => {});
     const buttons = [...root.querySelectorAll("button")];
-    expect(buttons.map((b) => b.textContent)).toEqual(["Visible part", "Selection"]);
-    expect(buttons.map((b) => b.disabled)).toEqual([false, false]);
+    expect(buttons.map((b) => b.textContent)).toEqual(["Visible part", "Selection", "Entire page"]);
+    expect(buttons.map((b) => b.disabled)).toEqual([false, false, false]);
     expect(root.textContent).not.toContain("does not allow");
   });
 
@@ -16,10 +16,11 @@ describe("renderMenu", () => {
     const root = document.createElement("div");
     const pick = vi.fn();
     renderMenu(root, true, pick);
-    const [visible, selection] = root.querySelectorAll("button");
+    const [visible, selection, entirePage] = root.querySelectorAll("button");
     visible?.click();
     selection?.click();
-    expect(pick.mock.calls).toEqual([["visible"], ["selection"]]);
+    entirePage?.click();
+    expect(pick.mock.calls).toEqual([["visible"], ["selection"], ["entire"]]);
   });
 
   it("disables every mode and says why on a page Chrome blocks", () => {
@@ -27,7 +28,7 @@ describe("renderMenu", () => {
     const pick = vi.fn();
     renderMenu(root, false, pick);
     const buttons = [...root.querySelectorAll("button")];
-    expect(buttons.map((b) => b.disabled)).toEqual([true, true]);
+    expect(buttons.map((b) => b.disabled)).toEqual([true, true, true]);
     expect(root.textContent).toContain("Chrome does not allow screenshots of this page.");
     for (const button of buttons) button.click();
     expect(pick).not.toHaveBeenCalled();

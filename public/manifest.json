@@ -3,7 +3,7 @@
   "name": "grabd",
   "version": "0.1.0",
   "description": "Grab what you see.",
-  "minimum_chrome_version": "116",
+  "minimum_chrome_version": "121",
   "permissions": ["activeTab", "downloads", "scripting"],
   "background": {
     "service_worker": "background.js",
@@ -31,6 +31,10 @@
     "capture-selection": {
       "suggested_key": { "default": "Alt+Shift+S" },
       "description": "Capture a selection"
+    },
+    "capture-entire-page": {
+      "suggested_key": { "default": "Alt+Shift+F" },
+      "description": "Capture the entire page"
     }
   }
 }

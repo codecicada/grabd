@@ -1,5 +1,6 @@
 import { flagRefused } from "./chrome/badge";
 import { captureVisible } from "./chrome/capture";
+import { captureEntirePage } from "./chrome/full-page";
 import { finishSelection, startSelection, type SelectionMessage } from "./chrome/selection";
 import type { Mode } from "./core/mode";
 
@@ -12,11 +13,12 @@ export interface CaptureRequest {
 const COMMANDS: Record<string, Mode> = {
   "capture-visible": "visible",
   "capture-selection": "selection",
+  "capture-entire-page": "entire",
 };
 
 function isCaptureRequest(message: unknown): message is CaptureRequest {
   const m = message as Partial<CaptureRequest> | null;
-  return m?.type === "capture" && (m.mode === "visible" || m.mode === "selection");
+  return m?.type === "capture" && (m.mode === "visible" || m.mode === "selection" || m.mode === "entire");
 }
 
 function isSelectionMessage(message: unknown): message is SelectionMessage {
@@ -34,11 +36,16 @@ function isSelectionMessage(message: unknown): message is SelectionMessage {
 
 async function captureActiveTab(mode: Mode): Promise<void> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  let result: string = "refused";
-  if (tab !== undefined) {
-    result = mode === "visible" ? await captureVisible(tab, new Date()) : await startSelection(tab);
-  }
-  if (result === "refused") await flagRefused();
+  if (tab === undefined) return flagRefused();
+  const now = new Date();
+  const result =
+    mode === "visible"
+      ? await captureVisible(tab, now)
+      : mode === "selection"
+        ? await startSelection(tab)
+        : await captureEntirePage(tab, now);
+  // "capped" saved the page only down to Chrome's canvas limit: say so too.
+  if (result === "refused" || result === "capped") await flagRefused();
 }
 
 async function saveSelection(

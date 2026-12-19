@@ -38,9 +38,9 @@
   - Accept: a stubbed injection returns its value; `tabs.get` reflects `switchTab`; `badgeHistory` lists every text set.
   - red: `npx vitest run test/fake-chrome.test.ts` → `TypeError: fake.onInject is not a function`
   - note: no `switchTab()` helper; tests set `tab.active = false` on the fake's tab, which `tabs.get` reads.
-- [x] 3.2 Implement `createStitcher(width, height)` in `src/chrome/stitch.ts`: `add(dataUrl, slice)` decodes with `createImageBitmap` on the slice and draws at once; `toDataUrl()` encodes the PNG with `bytesToDataUrl`.
+- [ ] 3.2 Implement `createStitcher(width, height)` in `src/chrome/stitch.ts`: `add(dataUrl, slice)` decodes with `createImageBitmap` on the slice and draws at once; `toDataUrl()` encodes the PNG with `bytesToDataUrl`.
   - tdd: no — `createImageBitmap` and `OffscreenCanvas` are not in jsdom; checked by hand in 5.1.
-  - done: implemented; the drawing is checked by hand in 5.1, and `captureEntirePage` is tested with it mocked.
+  - implemented; the drawing is checked by hand in 5.1, and `captureEntirePage` is tested with it mocked.
 - [x] 3.3 Implement `captureEntirePage(tab, now, wait)` in `src/chrome/full-page.ts`: refuse blocked pages; `preparePage`; for each offset `scrollPage`, wait `nextCaptureDelay`, check `tabs.get` still active on the same address, capture, set the badge count, `stitchSlice` into the stitcher; `restorePage` in `finally`; save with `savePng`; return `"saved" | "capped" | "refused" | "busy"`. Verify: `npx vitest run src/chrome/full-page.test.ts` with `./stitch` mocked and `wait` recording delays.
   - tdd: yes — the fake records injections, captures, badge texts and downloads.
   - Accept: a 3-screen page makes 3 captures, waits at least 500 ms between them, shows badges "1", "2", "3" then "", saves one file and restores the page; a page that fits makes 1 capture; switching tabs after the first capture saves nothing, restores the page and returns `"refused"`; a refused injection or capture returns `"refused"`; a capped height saves and returns `"capped"`; a call while one runs returns `"busy"` and changes nothing.
@@ -48,17 +48,22 @@
 
 ## 4. Wiring, menu, manifest, docs
 
-- [ ] 4.1 Route `entire` in `src/background.ts`: `captureActiveTab("entire")` calls `captureEntirePage`; `"refused"` and `"capped"` call `flagRefused`; add `"capture-entire-page": "entire"` to `COMMANDS`; accept `entire` in `isCaptureRequest`. Verify: `npx vitest run src/background.test.ts`.
+- [x] 4.1 Route `entire` in `src/background.ts`: `captureActiveTab("entire")` calls `captureEntirePage`; `"refused"` and `"capped"` call `flagRefused`; add `"capture-entire-page": "entire"` to `COMMANDS`; accept `entire` in `isCaptureRequest`. Verify: `npx vitest run src/background.test.ts`.
   - tdd: yes — fake chrome drives the message and the command.
   - Accept: the popup message with `mode: "entire"` and the `capture-entire-page` command each start one entire-page capture; a blocked page shows "!".
-- [ ] 4.2 Add "Entire page" to `MODES` in `src/popup/render.ts`, after "Selection". Verify: `npx vitest run src/popup/render.test.ts`.
+  - red: `npx vitest run src/background.test.ts` → `AssertionError: expected [] to have a length of 1 but got +0`
+  - note: `src/background.test.ts` mocks `./chrome/full-page`, so the routing is tested on its own: `"refused"` and `"capped"` show "!", `"saved"` and `"busy"` do not.
+- [x] 4.2 Add "Entire page" to `MODES` in `src/popup/render.ts`, after "Selection". Verify: `npx vitest run src/popup/render.test.ts`.
   - tdd: yes — the menu test lists the three labels and both states.
   - Accept: three buttons in order; all disabled on a blocked page; picking the third calls back with `"entire"`.
-- [ ] 4.3 In `public/manifest.json`, add `capture-entire-page` with suggested key `Alt+Shift+F` and description "Capture the entire page", and set `minimum_chrome_version` to `121`. Verify: `npm run build` and read `dist/manifest.json`.
+  - red: `npx vitest run src/popup/render.test.ts` → `AssertionError: expected [ 'Visible part', 'Selection' ] to deeply equal [ 'Visible part', 'Selection', …(1) ]`
+- [x] 4.3 In `public/manifest.json`, add `capture-entire-page` with suggested key `Alt+Shift+F` and description "Capture the entire page", and set `minimum_chrome_version` to `121`. Verify: `npm run build` and read `dist/manifest.json`.
   - tdd: no — configuration, read after the build.
   - Accept: three commands with V, S and F; no new permission; no `host_permissions`.
-- [ ] 4.4 Update `README.md`: Entire page no longer "coming next", its shortcut row, a line on what happens during the capture (the page scrolls by itself, the button counts screens, inner scroll panels not yet), the `scripting` row covering the page script, the minimum Chrome version, and the status line. Verify: read the rendered README.
+  - checked: `dist/manifest.json` has `minimum_chrome_version` 121, permissions `activeTab`, `downloads`, `scripting`, no `host_permissions`, and commands on Alt+Shift+V, S and F. The built `preparePage`, `scrollPage` and `restorePage` were run on their own from their source text in jsdom: they measured, hid a fixed header and restored it.
+- [x] 4.4 Update `README.md`: Entire page no longer "coming next", its shortcut row, a line on what happens during the capture (the page scrolls by itself, the button counts screens, inner scroll panels not yet), the `scripting` row covering the page script, the minimum Chrome version, and the status line. Verify: read the rendered README.
   - tdd: no — documentation.
+  - checked: modes list, shortcut row, entire-page paragraph, `scripting` row, Chrome 121 and status read correctly.
 
 ## 5. Integration check
 

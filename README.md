@@ -9,7 +9,7 @@ a PNG. Nothing more.
 
 - **Visible part** — what you see in the window.
 - **Selection** — drag a rectangle; grabd keeps only that.
-- **Entire page** (coming next) — the whole page, top to bottom, in one image.
+- **Entire page** — the whole page, top to bottom, in one image.
 
 Screenshots go straight to your Downloads folder as
 `grabd-<site>-<date>-<time>.png`, for example
@@ -23,9 +23,17 @@ Click the grabd button and pick a mode, or press the mode's shortcut:
 |---|---|
 | Visible part | Alt+Shift+V |
 | Selection | Alt+Shift+S |
+| Entire page | Alt+Shift+F |
 
 For a selection, the page dims: drag a rectangle and let go, and grabd saves that area.
 Escape, a right-click or a plain click cancels.
+
+For the entire page, the page scrolls by itself, about two screens a second, and the grabd
+button counts the screens. Bars that stay in place, like a fixed header, appear once, at the
+top. When it is done the page goes back to where you were. Switching tabs meanwhile stops it
+and saves nothing. Pages that scroll an inner panel instead of the whole page (some web apps)
+are not supported yet, and a very tall page is cut where Chrome's image size limit stops it,
+with a red **!**.
 
 Change a shortcut at `chrome://extensions/shortcuts`. Chrome does not let any extension
 capture its own pages (`chrome://…`) or the Chrome Web Store: there, the menu greys the
@@ -42,19 +50,20 @@ your computer.
 |---|---|
 | `activeTab` | Capture the tab you clicked grabd on, or pressed a shortcut in, and read its address for the file name. Nothing else. |
 | `downloads` | Save the PNG to your Downloads folder. |
-| `scripting` | Draw the selection rectangle on the tab you chose. It runs only after you pick Selection or press its shortcut. |
+| `scripting` | Draw the selection rectangle, or scroll the page for the entire page, on the tab you chose. It runs only after you pick a mode or press its shortcut. |
 
 No host permissions. grabd never reads a page you did not ask it to capture, and never
 makes a network request.
 
 ## Status
 
-In development. Entire page comes next. Work is specified first with
+In development: the three modes work. Next are pages that scroll an inner panel, then the
+Chrome Web Store. Work is specified first with
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) in [openspec/](openspec/).
 
 ## Build and load locally
 
-Needs Node 24 (see `.nvmrc`).
+Needs Node 24 (see `.nvmrc`). grabd runs on Chrome 121 or later.
 
 ```sh
 npm ci
