@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canvasHeight, MIN_CAPTURE_GAP_MS, nextCaptureDelay, screenOffsets, stitchSlice } from "./full-page";
+import {
+  canvasHeight,
+  deviceArea,
+  MIN_CAPTURE_GAP_MS,
+  nextCaptureDelay,
+  screenOffsets,
+  stitchSlice,
+} from "./full-page";
 
 describe("canvasHeight", () => {
   it("is the page height in device pixels", () => {
@@ -39,25 +46,89 @@ describe("screenOffsets", () => {
   });
 });
 
+describe("deviceArea", () => {
+  const image = { width: 1600, height: 1200 };
+
+  it("is the whole image for the whole window", () => {
+    expect(deviceArea({ x: 0, y: 0, width: 800, height: 600 }, 2, image)).toEqual({
+      x: 0,
+      y: 0,
+      width: 1600,
+      height: 1200,
+    });
+  });
+
+  it("scales a panel's rectangle to device pixels", () => {
+    expect(deviceArea({ x: 150, y: 64, width: 600, height: 536 }, 2, image)).toEqual({
+      x: 300,
+      y: 128,
+      width: 1200,
+      height: 1072,
+    });
+  });
+
+  it("stops at the edges of the image", () => {
+    expect(deviceArea({ x: 700, y: 500, width: 200, height: 200 }, 2, image)).toEqual({
+      x: 1400,
+      y: 1000,
+      width: 200,
+      height: 200,
+    });
+  });
+});
+
 describe("stitchSlice", () => {
+  // The whole of an 800 by 1000 capture.
+  const whole = { x: 0, y: 0, width: 800, height: 1000 };
+
   it("draws the whole first screen at the top", () => {
-    expect(stitchSlice(0, 1, 0, 1000, 2500)).toEqual({ sourceY: 0, destY: 0, rows: 1000 });
+    expect(stitchSlice(0, 1, 0, whole, 2500)).toEqual({ sourceX: 0, sourceY: 0, width: 800, destY: 0, rows: 1000 });
   });
 
   it("keeps only the new rows of a last screen the browser clamped", () => {
-    expect(stitchSlice(1500, 1, 2000, 1000, 2500)).toEqual({ sourceY: 500, destY: 2000, rows: 500 });
+    expect(stitchSlice(1500, 1, 2000, whole, 2500)).toEqual({
+      sourceX: 0,
+      sourceY: 500,
+      width: 800,
+      destY: 2000,
+      rows: 500,
+    });
   });
 
   it("doubles every value at scale 2", () => {
-    expect(stitchSlice(1500, 2, 4000, 2000, 5000)).toEqual({ sourceY: 1000, destY: 4000, rows: 1000 });
+    const whole2 = { x: 0, y: 0, width: 1600, height: 2000 };
+    expect(stitchSlice(1500, 2, 4000, whole2, 5000)).toEqual({
+      sourceX: 0,
+      sourceY: 1000,
+      width: 1600,
+      destY: 4000,
+      rows: 1000,
+    });
   });
 
   it("cuts the last slice at a capped output", () => {
-    expect(stitchSlice(2000, 1, 2000, 1000, 2400)).toEqual({ sourceY: 0, destY: 2000, rows: 400 });
+    expect(stitchSlice(2000, 1, 2000, whole, 2400)).toEqual({
+      sourceX: 0,
+      sourceY: 0,
+      width: 800,
+      destY: 2000,
+      rows: 400,
+    });
   });
 
   it("draws nothing when an earlier screen covered it all", () => {
-    expect(stitchSlice(0, 1, 1000, 1000, 1000)).toBeNull();
+    expect(stitchSlice(0, 1, 1000, whole, 1000)).toBeNull();
+  });
+
+  it("takes a panel's rows from where the panel sits in the capture", () => {
+    const panel = { x: 300, y: 128, width: 1200, height: 1072 };
+    expect(stitchSlice(536, 2, 1072, panel, 3216)).toEqual({
+      sourceX: 300,
+      sourceY: 128,
+      width: 1200,
+      destY: 1072,
+      rows: 1072,
+    });
   });
 });
 

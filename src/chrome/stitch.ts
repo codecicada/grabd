@@ -17,7 +17,7 @@ export function createStitcher(width: number, height: number): Stitcher {
   return {
     async add(dataUrl, slice) {
       const source = new Blob([dataUrlToBytes(dataUrl) as BlobPart], { type: "image/png" });
-      const bitmap = await createImageBitmap(source, 0, slice.sourceY, width, slice.rows);
+      const bitmap = await createImageBitmap(source, slice.sourceX, slice.sourceY, slice.width, slice.rows);
       context.drawImage(bitmap, 0, slice.destY);
       bitmap.close();
     },
