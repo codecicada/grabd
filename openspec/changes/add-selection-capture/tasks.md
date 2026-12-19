@@ -36,9 +36,11 @@
 
 ## 3. Overlay (`src/selection/`)
 
-- [ ] 3.1 Implement `selectArea()` in `src/selection/overlay.ts`, self-contained (no imports): closed shadow root host, CSSOM styles, dimming and `box-shadow` rectangle, capture-phase pointer, `keydown`, `contextmenu` and non-passive `wheel` listeners; on release remove the host, wait two `requestAnimationFrame`s, send `{ type: "selection", start, end, viewport }`; on cancel remove it and send nothing; a marker stops a second overlay. Verify: `npx vitest run src/selection/overlay.test.ts` (jsdom, `chrome.runtime.sendMessage` stubbed).
+- [x] 3.1 Implement `selectArea()` in `src/selection/overlay.ts`, self-contained (no imports): closed shadow root host, CSSOM styles, dimming and `box-shadow` rectangle, capture-phase pointer, `keydown`, `contextmenu` and non-passive `wheel` listeners; on release remove the host, wait two `requestAnimationFrame`s, send `{ type: "selection", start, end, viewport }`; on cancel remove it and send nothing; a marker stops a second overlay. Verify: `npx vitest run src/selection/overlay.test.ts` (jsdom, `chrome.runtime.sendMessage` stubbed).
   - tdd: yes — DOM events in jsdom give checkable messages and DOM state.
   - Accept: drag then release sends one message with the points and removes the host; Escape, right button and `contextmenu` send none and remove it; `wheel` is `defaultPrevented`; calling `selectArea` twice leaves one host.
+  - red: `npx vitest run src/selection/overlay.test.ts` → `AssertionError: expected +0 to be 1 // Object.is equality`
+  - note: after a right-button cancel, a one-shot `contextmenu` guard keeps the page's menu shut; it removes itself after 1 s if no menu event comes.
 
 ## 4. Wiring, menu, manifest, docs
 
