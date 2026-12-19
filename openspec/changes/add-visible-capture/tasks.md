@@ -24,14 +24,18 @@
 
 ## 3. Chrome adapter (`src/chrome/`, `test/`)
 
-- [ ] 3.1 Add an in-memory fake of `chrome.tabs.captureVisibleTab`, `chrome.tabs.query`, `chrome.downloads.download` and `chrome.action.setBadgeText`/`setBadgeBackgroundColor` in `test/fake-chrome.ts`, able to make `captureVisibleTab` reject. Verify: `test/fake-chrome.test.ts` smoke test records a capture, a download and a badge.
+- [x] 3.1 Add an in-memory fake of `chrome.tabs.captureVisibleTab`, `chrome.tabs.query`, `chrome.downloads.download` and `chrome.action.setBadgeText`/`setBadgeBackgroundColor` in `test/fake-chrome.ts`, able to make `captureVisibleTab` reject. Verify: `test/fake-chrome.test.ts` smoke test records a capture, a download and a badge.
   - tdd: no — test support code, checked by its own smoke test.
-- [ ] 3.2 Implement `captureVisible(tab, now)` in `src/chrome/capture.ts`: refuse when `isCapturable` is false; otherwise `captureVisibleTab(tab.windowId, { format: "png" })`, then `downloads.download({ url, filename: fileName(tab.url, now), saveAs: false, conflictAction: "uniquify" })`. Return `"saved"` or `"refused"`. Verify: `src/chrome/capture.test.ts` covers an ordinary page (one capture, one download with the expected name and options), a `chrome://` page (no capture, no download), and a rejected `captureVisibleTab` (no download, `"refused"`). Acceptance: matches "Save as PNG in Downloads" and "Two captures in the same second" (`conflictAction: "uniquify"`).
+- [x] 3.2 Implement `captureVisible(tab, now)` in `src/chrome/capture.ts`: refuse when `isCapturable` is false; otherwise `captureVisibleTab(tab.windowId, { format: "png" })`, then `downloads.download({ url, filename: fileName(tab.url, now), saveAs: false, conflictAction: "uniquify" })`. Return `"saved"` or `"refused"`. Verify: `src/chrome/capture.test.ts` covers an ordinary page (one capture, one download with the expected name and options), a `chrome://` page (no capture, no download), and a rejected `captureVisibleTab` (no download, `"refused"`). Acceptance: matches "Save as PNG in Downloads" and "Two captures in the same second" (`conflictAction: "uniquify"`).
   - tdd: yes — behaviour is observable through the fake.
-- [ ] 3.3 Implement `flagRefused()` in `src/chrome/badge.ts`: badge "!" on a red background, cleared after 3 seconds. Verify: test with fake timers asserts the badge is set, then empty after 3 s. Acceptance: matches "Shortcut on a blocked page".
+  - red: `npx vitest run src/chrome/capture.test.ts` → `AssertionError: expected [] to deeply equal [ { windowId: 3, format: 'png' } ]`
+- [x] 3.3 Implement `flagRefused()` in `src/chrome/badge.ts`: badge "!" on a red background, cleared after 3 seconds. Verify: test with fake timers asserts the badge is set, then empty after 3 s. Acceptance: matches "Shortcut on a blocked page".
   - tdd: yes — timing and badge calls are checkable with fake timers.
-- [ ] 3.4 Wire `src/background.ts`: `chrome.runtime.onMessage` handles `{ type: "capture", mode: "visible" }` from the popup; `chrome.commands.onCommand` handles `capture-visible`. Both query the active tab, call `captureVisible`, and the command path calls `flagRefused` on `"refused"`. Verify: `src/background.test.ts` dispatches both events through the fake and asserts one download each; a refused command sets the badge.
+  - red: `npx vitest run src/chrome/badge.test.ts` → `AssertionError: expected { text: '' } to deeply equal { text: '!', color: '#dc2626' }`
+- [x] 3.4 Wire `src/background.ts`: `chrome.runtime.onMessage` handles `{ type: "capture", mode: "visible" }` from the popup; `chrome.commands.onCommand` handles `capture-visible`. Both query the active tab, call `captureVisible`, and the command path calls `flagRefused` on `"refused"`. Verify: `src/background.test.ts` dispatches both events through the fake and asserts one download each; a refused command sets the badge.
   - tdd: yes — event routing is checkable through the fake.
+  - red: `npx vitest run src/background.test.ts` → `AssertionError: expected [] to have a length of 1 but got +0`
+  - note: a capture Chrome refuses from the menu also sets the badge (design decision 5), so a blocked page the address list misses is still reported.
 
 ## 4. Popup menu (`popup.html`, `src/popup/`)
 

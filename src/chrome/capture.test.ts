@@ -1,0 +1,40 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { installFakeChrome, type FakeChrome } from "../../test/fake-chrome";
+import { captureVisible } from "./capture";
+
+let fake: FakeChrome;
+beforeEach(() => {
+  fake = installFakeChrome();
+});
+
+const at = new Date(2026, 11, 18, 18, 30, 12);
+
+describe("captureVisible", () => {
+  it("captures an ordinary page and saves it to Downloads without a dialog", async () => {
+    const tab = fake.addTab({ url: "https://cloud.espritrebelle.com/index.php/apps/files", windowId: 3 });
+    expect(await captureVisible(tab, at)).toBe("saved");
+    expect(fake.captures).toEqual([{ windowId: 3, format: "png" }]);
+    expect(fake.downloads).toEqual([
+      {
+        url: "data:image/png;base64,FAKE3",
+        filename: "grabd-cloud.espritrebelle.com-2026-12-18-183012.png",
+        saveAs: false,
+        conflictAction: "uniquify",
+      },
+    ]);
+  });
+
+  it("refuses a Chrome page without capturing or saving", async () => {
+    const tab = fake.addTab({ url: "chrome://settings/" });
+    expect(await captureVisible(tab, at)).toBe("refused");
+    expect(fake.captures).toEqual([]);
+    expect(fake.downloads).toEqual([]);
+  });
+
+  it("refuses when Chrome rejects the capture, and saves nothing", async () => {
+    fake.refuseCaptures();
+    const tab = fake.addTab({ url: "https://example.com/" });
+    expect(await captureVisible(tab, at)).toBe("refused");
+    expect(fake.downloads).toEqual([]);
+  });
+});
