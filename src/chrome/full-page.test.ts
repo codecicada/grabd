@@ -7,10 +7,10 @@ import { captureEntirePage } from "./full-page";
 const stitched = vi.hoisted(() => ({ size: [] as number[][], slices: [] as Slice[] }));
 vi.mock("./stitch", () => ({
   createStitcher: (width: number, height: number) => {
-    stitched.size.push([width, height]);
+    const part = stitched.size.push([width, height]);
     return {
       add: async (_dataUrl: string, slice: Slice) => void stitched.slices.push(slice),
-      toDataUrl: async () => "data:image/png;base64,JOINED",
+      toDataUrl: async () => `data:image/png;base64,PART${part}`,
     };
   },
 }));
@@ -58,7 +58,8 @@ describe("captureEntirePage", () => {
       { sourceX: 0, sourceY: 600, width: 1600, destY: 2400, rows: 600 },
     ]);
     expect(fake.downloads).toHaveLength(1);
-    expect(fake.downloads[0]?.url).toBe("data:image/png;base64,JOINED");
+    expect(fake.downloads[0]?.url).toBe("data:image/png;base64,PART1");
+    expect(fake.downloads[0]?.filename).toMatch(/^grabd-example\.com-\d{4}-\d\d-\d\d-\d{6}\.png$/);
     expect(injected(restorePage)).toHaveLength(1);
   });
 
@@ -136,12 +137,33 @@ describe("captureEntirePage", () => {
     expect(fake.injections).toEqual([]);
   });
 
-  it("saves the top of a page taller than a canvas allows and says it was cut", async () => {
+  it("saves a page taller than a canvas allows whole, in numbered parts", async () => {
     const tab = fake.addTab({ url: "https://example.com/", active: true });
     page(20_000);
-    expect(await captureEntirePage(tab, new Date(), wait, clock)).toBe("capped");
-    expect(stitched.size).toEqual([[1600, 32_767]]);
-    expect(fake.downloads).toHaveLength(1);
+    expect(await captureEntirePage(tab, new Date(2026, 11, 19, 21, 40, 5), wait, clock)).toBe("saved");
+    expect(stitched.size).toEqual([
+      [1600, 32_767],
+      [1600, 7233],
+    ]);
+    // The screen at 16,200 CSS pixels crosses the bottom of the first part.
+    expect(stitched.slices).toContainEqual({ sourceX: 0, sourceY: 0, width: 1600, destY: 32_400, rows: 367 });
+    expect(stitched.slices).toContainEqual({ sourceX: 0, sourceY: 367, width: 1600, destY: 0, rows: 833 });
+    expect(fake.downloads.map((d) => [d.url, d.filename])).toEqual([
+      ["data:image/png;base64,PART1", "grabd-example.com-2026-12-19-214005-1.png"],
+      ["data:image/png;base64,PART2", "grabd-example.com-2026-12-19-214005-2.png"],
+    ]);
+  });
+
+  it("saves no part when the user switches tabs after the first part is joined", async () => {
+    const tab = fake.addTab({ url: "https://example.com/", active: true });
+    page(20_000);
+    fake.onInject(scrollPage, (y) => {
+      if (y === 18_000) tab.active = false;
+      return y;
+    });
+    expect(await captureEntirePage(tab, new Date(), wait, clock)).toBe("refused");
+    expect(stitched.size).toHaveLength(2);
+    expect(fake.downloads).toEqual([]);
   });
 
   it("ignores a second request while one runs", async () => {

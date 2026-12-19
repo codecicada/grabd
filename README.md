@@ -33,8 +33,9 @@ button counts the screens. Bars that stay in place, like a fixed header, appear 
 top. When it is done the page goes back to where you were. Switching tabs meanwhile stops it
 and saves nothing. Some web apps, like mail and file managers, keep the page still and scroll
 a panel inside it: grabd then scrolls the largest such panel and saves its whole content,
-without the rest of the window. A panel inside a frame is not seen. A very tall page is cut
-where Chrome's image size limit stops it, with a red **!**.
+without the rest of the window. A panel inside a frame is not seen. A page taller than Chrome
+lets one image be is saved whole, as several numbered PNGs (`-1.png`, `-2.png`, ...) to read
+top to bottom; if Chrome is set to ask where to save each file, it asks once per part.
 
 Change a shortcut at `chrome://extensions/shortcuts`. Chrome does not let any extension
 capture its own pages (`chrome://…`) or the Chrome Web Store: there, the menu greys the
@@ -58,8 +59,8 @@ makes a network request.
 
 ## Status
 
-In development: the three modes work, on pages that scroll an inner panel too. Next are pages
-taller than Chrome's image size limit, then the Chrome Web Store. Work is specified first with
+In development: the three modes work, on pages that scroll an inner panel and on pages of any
+height. Next is the Chrome Web Store. Work is specified first with
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) in [openspec/](openspec/).
 
 ## Build and load locally

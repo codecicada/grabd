@@ -138,15 +138,20 @@ describe("background", () => {
       await vi.waitFor(() => expect(entire.tabs).toHaveLength(1));
     });
 
-    it("shows the ! badge when the capture is refused or cut at the limit", async () => {
+    it("shows the ! badge when the capture is refused", async () => {
       fake.addTab({ url: "https://example.com/", active: true });
       entire.result = "refused";
       await fake.pressCommand("capture-entire-page");
       await vi.waitFor(() => expect(fake.badge.text).toBe("!"));
-      fake.badge.text = "";
-      entire.result = "capped";
-      await fake.sendMessage({ type: "capture", mode: "entire" });
-      await vi.waitFor(() => expect(fake.badge.text).toBe("!"));
+    });
+
+    it("shows no badge when the capture is saved", async () => {
+      fake.addTab({ url: "https://example.com/", active: true });
+      entire.result = "saved";
+      await fake.pressCommand("capture-entire-page");
+      await vi.waitFor(() => expect(entire.tabs).toHaveLength(1));
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(fake.badge.text).toBe("");
     });
 
     it("shows no badge when a capture is already running", async () => {

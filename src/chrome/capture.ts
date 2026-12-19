@@ -22,11 +22,14 @@ export async function captureVisible(
   return "saved";
 }
 
-/** Saves a PNG data URL to Downloads, named after the page `url` and the time `now`. */
-export async function savePng(dataUrl: string, url: string | undefined, now: Date): Promise<void> {
+/**
+ * Saves a PNG data URL to Downloads, named after the page `url` and the time `now`, and after
+ * `part` when the capture is saved in several.
+ */
+export async function savePng(dataUrl: string, url: string | undefined, now: Date, part?: number): Promise<void> {
   await chrome.downloads.download({
     url: dataUrl,
-    filename: fileName(url, now),
+    filename: fileName(url, now, part),
     saveAs: false,
     conflictAction: "uniquify",
   });

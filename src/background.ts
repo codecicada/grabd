@@ -44,8 +44,7 @@ async function captureActiveTab(mode: Mode): Promise<void> {
       : mode === "selection"
         ? await startSelection(tab)
         : await captureEntirePage(tab, now);
-  // "capped" saved the page only down to Chrome's canvas limit: say so too.
-  if (result === "refused" || result === "capped") await flagRefused();
+  if (result === "refused") await flagRefused();
 }
 
 async function saveSelection(

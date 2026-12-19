@@ -34,17 +34,36 @@ export function deviceArea(area: Area, scale: number, image: { width: number; he
 }
 
 /**
- * Height of the joined image in device pixels: the page's height at `scale`, capped at what a
- * canvas `imageWidth` pixels wide may hold. `capped` says whether the page was cut.
+ * Heights, in device pixels, of the images the page at `scale` is saved in: each as tall as a
+ * canvas `imageWidth` pixels wide may be, the last shorter. One part when the page fits.
  */
-export function canvasHeight(
-  pageHeight: number,
-  scale: number,
-  imageWidth: number,
-): { height: number; capped: boolean } {
-  const full = Math.round(pageHeight * scale);
+export function imageParts(pageHeight: number, scale: number, imageWidth: number): number[] {
   const limit = Math.min(MAX_CANVAS_SIDE, Math.floor(MAX_CANVAS_AREA / imageWidth));
-  return full > limit ? { height: limit, capped: true } : { height: full, capped: false };
+  const parts: number[] = [];
+  for (let left = Math.round(pageHeight * scale); left > 0; left -= limit) parts.push(Math.min(left, limit));
+  return parts.length === 0 ? [0] : parts;
+}
+
+/**
+ * `slice`, whose `destY` counts from the top of the whole image, cut into one piece for each of
+ * the `parts` it crosses, with `destY` counted from the top of that part.
+ */
+export function splitSlice(slice: Slice, parts: number[]): { part: number; slice: Slice }[] {
+  const pieces: { part: number; slice: Slice }[] = [];
+  let top = 0;
+  for (let part = 0; part < parts.length; part++) {
+    const bottom = top + (parts[part] ?? 0);
+    const start = Math.max(slice.destY, top);
+    const end = Math.min(slice.destY + slice.rows, bottom);
+    if (end > start) {
+      pieces.push({
+        part,
+        slice: { ...slice, sourceY: slice.sourceY + start - slice.destY, destY: start - top, rows: end - start },
+      });
+    }
+    top = bottom;
+  }
+  return pieces;
 }
 
 /** CSS offsets to scroll to, one viewport apart from the top, until `height` device rows are covered. */

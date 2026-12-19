@@ -1,24 +1,54 @@
 import { describe, expect, it } from "vitest";
 import {
-  canvasHeight,
   deviceArea,
+  imageParts,
   MIN_CAPTURE_GAP_MS,
   nextCaptureDelay,
   screenOffsets,
+  splitSlice,
   stitchSlice,
 } from "./full-page";
 
-describe("canvasHeight", () => {
-  it("is the page height in device pixels", () => {
-    expect(canvasHeight(3000, 2, 2000)).toEqual({ height: 6000, capped: false });
+describe("imageParts", () => {
+  it("is one part, the page height in device pixels, when the page fits", () => {
+    expect(imageParts(3000, 2, 2000)).toEqual([6000]);
   });
 
-  it("stops at Chrome's 32,767-pixel side", () => {
-    expect(canvasHeight(20_000, 2, 2000)).toEqual({ height: 32_767, capped: true });
+  it("splits at Chrome's 32,767-pixel side, the last part shorter", () => {
+    expect(imageParts(40_000, 1, 1000)).toEqual([32_767, 7233]);
+    expect(imageParts(20_000, 2, 2000)).toEqual([32_767, 7233]);
   });
 
-  it("stops at Chrome's canvas area for a wide image", () => {
-    expect(canvasHeight(30_000, 1, 10_000)).toEqual({ height: 26_843, capped: true });
+  it("splits at Chrome's canvas area for a wide image", () => {
+    expect(imageParts(30_000, 1, 10_000)).toEqual([26_843, 3157]);
+  });
+
+  it("makes as many full parts as the page needs", () => {
+    expect(imageParts(100_000, 1, 1000)).toEqual([32_767, 32_767, 32_767, 1699]);
+  });
+});
+
+describe("splitSlice", () => {
+  const parts = [32_767, 7233];
+
+  it("keeps a slice inside one part as it is", () => {
+    const slice = { sourceX: 0, sourceY: 0, width: 1000, destY: 1000, rows: 600 };
+    expect(splitSlice(slice, parts)).toEqual([{ part: 0, slice }]);
+  });
+
+  it("cuts a slice that crosses the bottom of a part into both parts", () => {
+    const slice = { sourceX: 10, sourceY: 100, width: 1000, destY: 32_000, rows: 1200 };
+    expect(splitSlice(slice, parts)).toEqual([
+      { part: 0, slice: { sourceX: 10, sourceY: 100, width: 1000, destY: 32_000, rows: 767 } },
+      { part: 1, slice: { sourceX: 10, sourceY: 867, width: 1000, destY: 0, rows: 433 } },
+    ]);
+  });
+
+  it("moves a slice in a later part to that part's top", () => {
+    const slice = { sourceX: 0, sourceY: 0, width: 1000, destY: 33_767, rows: 600 };
+    expect(splitSlice(slice, parts)).toEqual([
+      { part: 1, slice: { sourceX: 0, sourceY: 0, width: 1000, destY: 1000, rows: 600 } },
+    ]);
   });
 });
 

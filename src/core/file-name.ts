@@ -12,9 +12,12 @@ function pad(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-/** `grabd-<site>-<YYYY>-<MM>-<DD>-<HHMMSS>.png`, in the user's local time. */
-export function fileName(url: string | undefined, date: Date): string {
+/**
+ * `grabd-<site>-<YYYY>-<MM>-<DD>-<HHMMSS>.png`, in the user's local time, with `-<part>` before
+ * `.png` for one part of a capture saved in several.
+ */
+export function fileName(url: string | undefined, date: Date, part?: number): string {
   const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   const time = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-  return `grabd-${site(url)}-${day}-${time}.png`;
+  return `grabd-${site(url)}-${day}-${time}${part === undefined ? "" : `-${part}`}.png`;
 }
