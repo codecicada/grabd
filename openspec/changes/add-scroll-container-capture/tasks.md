@@ -26,8 +26,9 @@
 
 ## 3. Chrome adapter (`src/chrome/`)
 
-- [ ] 3.1 Change `createStitcher` in `src/chrome/stitch.ts` to decode `createImageBitmap(blob, sourceX, sourceY, width, rows)` from the slice.
+- [x] 3.1 Change `createStitcher` in `src/chrome/stitch.ts` to decode `createImageBitmap(blob, sourceX, sourceY, width, rows)` from the slice.
   - tdd: no — `createImageBitmap` and `OffscreenCanvas` are not in jsdom; checked by hand in 5.1.
+  - result: the cropped screens joined without a gap or a repeated row in the 5.1 captures.
 - [x] 3.2 In `captureEntirePage` (`src/chrome/full-page.ts`), compute `deviceArea` from the first capture, size the canvas from the area's device width, step the offsets by the area's height, and pass the area to `stitchSlice`. Verify: `npx vitest run src/chrome/full-page.test.ts` with `./stitch` mocked.
   - tdd: yes — the fake records the stitcher's size and slices.
   - red: `npx vitest run src/chrome/full-page.test.ts` → `AssertionError: expected [ [ +0, false ], [ 600, true ], …(1) ] to deeply equal [ [ +0, false ], [ 536, true ], …(1) ]`
@@ -41,12 +42,15 @@
 
 ## 5. Integration check
 
-- [ ] 5.1 Manual pass on a loaded build against every scenario in `specs/full-page-capture/spec.md`, on Linux, at page zoom 100% and 200%: Nextcloud Files with a long folder, Gmail's inbox, a page that scrolls itself (github.com) unchanged, a panel scrolled halfway before the capture, a tab switch mid-capture. Check the PNG for gaps, repeated rows, a scrollbar, and the header or sidebar showing.
+- [x] 5.1 Manual pass on a loaded build against every scenario in `specs/full-page-capture/spec.md`, on Linux, at page zoom 100% and 200%: Nextcloud Files with a long folder, Gmail's inbox, a page that scrolls itself (github.com) unchanged, a panel scrolled halfway before the capture, a tab switch mid-capture. Check the PNG for gaps, repeated rows, a scrollbar, and the header or sidebar showing.
   - tdd: no — manual integration in a real Chrome.
-- [ ] 5.2 Confirm no network use and no host permission: DevTools Network on the worker and the page during a capture; `chrome://extensions` shows no site access request.
+  - result (2026-12-19, Linux, by the user): all nine hand checks OK — Nextcloud Files and the Gmail inbox captured whole, list only, no header, sidebar or scrollbar; the list picked over the sidebar; sticky rows once; a panel scrolled halfway put back with its scrollbar; github.com unchanged; a tab switch saves nothing; the badge counts and clears; at page zoom 100% and 200%.
+- [x] 5.2 Confirm no network use and no host permission: DevTools Network on the worker and the page during a capture; `chrome://extensions` shows no site access request.
   - tdd: no — observed in DevTools and Chrome's extension page.
-- [ ] 5.3 `npm run typecheck`, `npm test` and `npm run build` pass; `ci` is green on the pull request.
+  - result: no request from the worker or the page during a capture. Chrome lists grabd as allowed on the captured tab only after a click, the temporary `activeTab` grant; no site access is requested.
+- [x] 5.3 `npm run typecheck`, `npm test` and `npm run build` pass; `ci` is green on the pull request.
   - tdd: no — the CI run is the check.
+  - result: fresh clone of `37a4b0c` passes typecheck, 109 tests and build; `ci` green on PR #5 at `37a4b0c`.
 
 ## Workflow follow-up
 
