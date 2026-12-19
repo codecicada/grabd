@@ -31,9 +31,10 @@ Escape, a right-click or a plain click cancels.
 For the entire page, the page scrolls by itself, about two screens a second, and the grabd
 button counts the screens. Bars that stay in place, like a fixed header, appear once, at the
 top. When it is done the page goes back to where you were. Switching tabs meanwhile stops it
-and saves nothing. Pages that scroll an inner panel instead of the whole page (some web apps)
-are not supported yet, and a very tall page is cut where Chrome's image size limit stops it,
-with a red **!**.
+and saves nothing. Some web apps, like mail and file managers, keep the page still and scroll
+a panel inside it: grabd then scrolls the largest such panel and saves its whole content,
+without the rest of the window. A panel inside a frame is not seen. A very tall page is cut
+where Chrome's image size limit stops it, with a red **!**.
 
 Change a shortcut at `chrome://extensions/shortcuts`. Chrome does not let any extension
 capture its own pages (`chrome://…`) or the Chrome Web Store: there, the menu greys the
@@ -57,8 +58,8 @@ makes a network request.
 
 ## Status
 
-In development: the three modes work. Next are pages that scroll an inner panel, then the
-Chrome Web Store. Work is specified first with
+In development: the three modes work, on pages that scroll an inner panel too. Next are pages
+taller than Chrome's image size limit, then the Chrome Web Store. Work is specified first with
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) in [openspec/](openspec/).
 
 ## Build and load locally

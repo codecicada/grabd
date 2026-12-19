@@ -9,9 +9,28 @@ const MAX_CANVAS_AREA = 268_435_456;
 
 /** The rows of one capture to draw, and where they go in the joined image. Device pixels. */
 export interface Slice {
+  sourceX: number;
   sourceY: number;
+  width: number;
   destY: number;
   rows: number;
+}
+
+/** A rectangle: in CSS pixels in the window, or in device pixels in a capture. */
+export interface Area {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** `area`, in CSS pixels, as device pixels in a capture of `image`'s size: scaled, rounded, clipped. */
+export function deviceArea(area: Area, scale: number, image: { width: number; height: number }): Area {
+  const x = Math.max(0, Math.round(area.x * scale));
+  const y = Math.max(0, Math.round(area.y * scale));
+  const right = Math.min(image.width, Math.round((area.x + area.width) * scale));
+  const bottom = Math.min(image.height, Math.round((area.y + area.height) * scale));
+  return { x, y, width: Math.max(0, right - x), height: Math.max(0, bottom - y) };
 }
 
 /**
@@ -36,21 +55,22 @@ export function screenOffsets(height: number, viewportHeight: number, scale: num
 }
 
 /**
- * Which rows of a capture taken at `scrollY` to draw: those below `coveredRows`, which earlier
- * captures drew, and above `outputHeight`. `null` when the capture adds nothing.
+ * Which part of a capture taken at `scrollY` to draw: the rows of `area` (the scrolled page or
+ * panel, in the capture's device pixels) below `coveredRows`, which earlier captures drew, and
+ * above `outputHeight`. `null` when the capture adds nothing.
  */
 export function stitchSlice(
   scrollY: number,
   scale: number,
   coveredRows: number,
-  imageHeight: number,
+  area: Area,
   outputHeight: number,
 ): Slice | null {
   const top = Math.round(scrollY * scale);
   const start = Math.max(0, coveredRows - top);
-  const end = Math.min(imageHeight, outputHeight - top);
+  const end = Math.min(area.height, outputHeight - top);
   if (end <= start) return null;
-  return { sourceY: start, destY: top + start, rows: end - start };
+  return { sourceX: area.x, sourceY: area.y + start, width: area.width, destY: top + start, rows: end - start };
 }
 
 /** Milliseconds to wait before the next capture, so captures stay `MIN_CAPTURE_GAP_MS` apart. */

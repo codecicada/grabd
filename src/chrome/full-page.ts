@@ -1,5 +1,5 @@
 import { isCapturable } from "../core/capturable";
-import { canvasHeight, nextCaptureDelay, screenOffsets, stitchSlice } from "../core/full-page";
+import { canvasHeight, deviceArea, nextCaptureDelay, screenOffsets, stitchSlice } from "../core/full-page";
 import { pngSize } from "../core/png";
 import { preparePage, restorePage, scrollPage, type PageMetrics } from "../full-page/page";
 import { savePng } from "./capture";
@@ -67,6 +67,7 @@ async function scrollAndJoin(
     let offsets = [0];
     let stitcher: Stitcher | undefined;
     let scale = 1;
+    let area = { x: 0, y: 0, width: 0, height: 0 };
     let height = 0;
     let capped = false;
     let covered = 0;
@@ -87,11 +88,15 @@ async function scrollAndJoin(
       if (stitcher === undefined) {
         // The scale covers both the pixel ratio and page zoom, as in selection.
         scale = image.width / metrics.viewport.width;
-        ({ height, capped } = canvasHeight(metrics.pageHeight, scale, image.width));
-        offsets = screenOffsets(height, metrics.viewport.height, scale);
-        stitcher = createStitcher(image.width, height);
+        // What scrolls, the page or a panel, as device pixels in the capture.
+        area = deviceArea(metrics.area, scale, image);
+        if (!(area.width > 0 && area.height > 0)) return null;
+        ({ height, capped } = canvasHeight(metrics.pageHeight, scale, area.width));
+        // Step by the rows one capture holds, so rounding never leaves a gap between screens.
+        offsets = screenOffsets(height, area.height / scale, scale);
+        stitcher = createStitcher(area.width, height);
       }
-      const slice = stitchSlice(scrollY, scale, covered, image.height, height);
+      const slice = stitchSlice(scrollY, scale, covered, area, height);
       if (slice !== null) {
         await stitcher.add(dataUrl, slice);
         covered = slice.destY + slice.rows;
