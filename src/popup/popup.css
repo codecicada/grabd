@@ -1,0 +1,59 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #111827;
+  --hover: #eff6ff;
+  --muted: #6b7280;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f2937;
+    --fg: #f9fafb;
+    --hover: #1e3a8a;
+    --muted: #9ca3af;
+  }
+}
+
+body {
+  margin: 0;
+  min-width: 200px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+.modes {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+}
+
+button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button:hover:enabled,
+button:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+
+button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.reason {
+  margin: 0;
+  padding: 4px 16px 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
