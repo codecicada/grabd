@@ -39,4 +39,22 @@ describe("fake chrome", () => {
     await fake.sendMessage({ type: "x" }, { id: "other" });
     expect(senders).toEqual([{ id: chrome.runtime.id }, { id: "other" }]);
   });
+
+  it("answers a stubbed injection, reads a tab and records every badge text", async () => {
+    const measure = (factor: number) => factor;
+    fake.onInject(measure, (factor) => (factor as number) * 2);
+    const [answer] = await chrome.scripting.executeScript({ target: { tabId: 4 }, func: measure, args: [21] });
+    expect(answer?.result).toBe(42);
+    expect(fake.injections.at(-1)).toEqual({ tabId: 4, func: measure, args: [21] });
+
+    const tab = fake.addTab({ url: "https://a.test/", active: true });
+    expect((await chrome.tabs.get(tab.id)).active).toBe(true);
+    tab.active = false;
+    expect((await chrome.tabs.get(tab.id)).active).toBe(false);
+    await expect(chrome.tabs.get(999)).rejects.toThrow();
+
+    await chrome.action.setBadgeText({ text: "1" });
+    await chrome.action.setBadgeText({ text: "" });
+    expect(fake.badgeHistory).toEqual(["1", ""]);
+  });
 });

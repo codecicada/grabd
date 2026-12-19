@@ -31,7 +31,11 @@ export interface FakeChrome {
   captures: { windowId: number; format?: string }[];
   downloads: FakeDownload[];
   badge: { text: string; color?: string };
-  injections: { tabId: number; func: unknown }[];
+  injections: { tabId: number; func: unknown; args?: unknown[] }[];
+  /** Every badge text set, in order. */
+  badgeHistory: string[];
+  /** Makes `executeScript` with `func` return what `handler` returns for its `args`. */
+  onInject(func: unknown, handler: (...args: unknown[]) => unknown): void;
   /** Makes every `tabs.captureVisibleTab` reject, as Chrome does on a page it protects. */
   refuseCaptures(): void;
   /** Makes every `scripting.executeScript` reject, as Chrome does in its PDF viewer. */
@@ -57,6 +61,8 @@ export function installFakeChrome(): FakeChrome {
   const captures: FakeChrome["captures"] = [];
   const downloads: FakeDownload[] = [];
   const badge: FakeChrome["badge"] = { text: "" };
+  const badgeHistory: string[] = [];
+  const injectHandlers = new Map<unknown, (...args: unknown[]) => unknown>();
   const messageListeners: MessageListener[] = [];
   const commandListeners: CommandListener[] = [];
 
@@ -70,6 +76,11 @@ export function installFakeChrome(): FakeChrome {
     tabs: {
       query: async ({ active }: { active?: boolean; currentWindow?: boolean }) =>
         tabs.filter((tab) => active === undefined || tab.active === active).map((t) => ({ ...t })),
+      get: async (tabId: number) => {
+        const tab = tabs.find((t) => t.id === tabId);
+        if (tab === undefined) throw new Error(`No tab with id: ${tabId}.`);
+        return { ...tab };
+      },
       captureVisibleTab: async (windowId: number, options?: { format?: string }) => {
         if (refuse) throw new Error("Cannot access contents of the page.");
         captures.push({ windowId, format: options?.format });
@@ -89,16 +100,18 @@ export function installFakeChrome(): FakeChrome {
     action: {
       setBadgeText: async ({ text }: { text: string }) => {
         badge.text = text;
+        badgeHistory.push(text);
       },
       setBadgeBackgroundColor: async ({ color }: { color: string }) => {
         badge.color = color;
       },
     },
     scripting: {
-      executeScript: async ({ target, func }: { target: { tabId: number }; func: unknown }) => {
+      executeScript: async ({ target, func, args }: { target: { tabId: number }; func: unknown; args?: unknown[] }) => {
         if (refuseInject) throw new Error("Cannot access contents of the page.");
-        injections.push({ tabId: target.tabId, func });
-        return [{ frameId: 0, result: undefined }];
+        injections.push(args === undefined ? { tabId: target.tabId, func } : { tabId: target.tabId, func, args });
+        const handler = injectHandlers.get(func);
+        return [{ frameId: 0, result: handler === undefined ? undefined : await handler(...(args ?? [])) }];
       },
     },
     runtime: {
@@ -119,6 +132,10 @@ export function installFakeChrome(): FakeChrome {
     downloads,
     badge,
     injections,
+    badgeHistory,
+    onInject: (func, handler) => {
+      injectHandlers.set(func, handler);
+    },
     addTab,
     refuseCaptures: () => {
       refuse = true;

@@ -33,14 +33,18 @@
 
 ## 3. Chrome adapter (`src/chrome/`, `test/`)
 
-- [ ] 3.1 Extend `test/fake-chrome.ts`: `executeScript` calls a per-function stub (`onInject(func, handler)`) and returns its result; `tabs.get(id)`; `switchTab()` makes the capturing tab inactive; badge texts are recorded in order. Verify: `npx vitest run test/fake-chrome.test.ts`.
+- [x] 3.1 Extend `test/fake-chrome.ts`: `executeScript` calls a per-function stub (`onInject(func, handler)`) and returns its result; `tabs.get(id)`; `switchTab()` makes the capturing tab inactive; badge texts are recorded in order. Verify: `npx vitest run test/fake-chrome.test.ts`.
   - tdd: yes — the smoke test asserts the new fake behaviour first.
   - Accept: a stubbed injection returns its value; `tabs.get` reflects `switchTab`; `badgeHistory` lists every text set.
-- [ ] 3.2 Implement `createStitcher(width, height)` in `src/chrome/stitch.ts`: `add(dataUrl, slice)` decodes with `createImageBitmap` on the slice and draws at once; `toDataUrl()` encodes the PNG with `bytesToDataUrl`.
+  - red: `npx vitest run test/fake-chrome.test.ts` → `TypeError: fake.onInject is not a function`
+  - note: no `switchTab()` helper; tests set `tab.active = false` on the fake's tab, which `tabs.get` reads.
+- [x] 3.2 Implement `createStitcher(width, height)` in `src/chrome/stitch.ts`: `add(dataUrl, slice)` decodes with `createImageBitmap` on the slice and draws at once; `toDataUrl()` encodes the PNG with `bytesToDataUrl`.
   - tdd: no — `createImageBitmap` and `OffscreenCanvas` are not in jsdom; checked by hand in 5.1.
-- [ ] 3.3 Implement `captureEntirePage(tab, now, wait)` in `src/chrome/full-page.ts`: refuse blocked pages; `preparePage`; for each offset `scrollPage`, wait `nextCaptureDelay`, check `tabs.get` still active on the same address, capture, set the badge count, `stitchSlice` into the stitcher; `restorePage` in `finally`; save with `savePng`; return `"saved" | "capped" | "refused" | "busy"`. Verify: `npx vitest run src/chrome/full-page.test.ts` with `./stitch` mocked and `wait` recording delays.
+  - done: implemented; the drawing is checked by hand in 5.1, and `captureEntirePage` is tested with it mocked.
+- [x] 3.3 Implement `captureEntirePage(tab, now, wait)` in `src/chrome/full-page.ts`: refuse blocked pages; `preparePage`; for each offset `scrollPage`, wait `nextCaptureDelay`, check `tabs.get` still active on the same address, capture, set the badge count, `stitchSlice` into the stitcher; `restorePage` in `finally`; save with `savePng`; return `"saved" | "capped" | "refused" | "busy"`. Verify: `npx vitest run src/chrome/full-page.test.ts` with `./stitch` mocked and `wait` recording delays.
   - tdd: yes — the fake records injections, captures, badge texts and downloads.
   - Accept: a 3-screen page makes 3 captures, waits at least 500 ms between them, shows badges "1", "2", "3" then "", saves one file and restores the page; a page that fits makes 1 capture; switching tabs after the first capture saves nothing, restores the page and returns `"refused"`; a refused injection or capture returns `"refused"`; a capped height saves and returns `"capped"`; a call while one runs returns `"busy"` and changes nothing.
+  - red: `npx vitest run src/chrome/full-page.test.ts` → `AssertionError: expected 'refused' to be 'saved' // Object.is equality`
 
 ## 4. Wiring, menu, manifest, docs
 
