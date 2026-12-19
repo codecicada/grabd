@@ -1,2 +1,2 @@
 /** The capture modes, in menu order. */
-export type Mode = "visible" | "selection";
+export type Mode = "visible" | "selection" | "entire";

@@ -2,20 +2,26 @@
 
 ## 1. Core (`src/core/`)
 
-- [ ] 1.1 Implement `canvasHeight(pageHeight, scale, imageWidth)` in `src/core/full-page.ts`: `round(pageHeight × scale)` capped at 32,767 and at `floor(268435456 / imageWidth)`, with `capped: boolean`. Verify: `npx vitest run src/core/full-page.test.ts`.
+- [x] 1.1 Implement `canvasHeight(pageHeight, scale, imageWidth)` in `src/core/full-page.ts`: `round(pageHeight × scale)` capped at 32,767 and at `floor(268435456 / imageWidth)`, with `capped: boolean`. Verify: `npx vitest run src/core/full-page.test.ts`.
   - tdd: yes — pure arithmetic with exact expected heights.
   - Accept: 3000 CSS at scale 2 and width 2000 gives `{ height: 6000, capped: false }`; 20,000 CSS at scale 2 gives `{ height: 32767, capped: true }`; a 10,000-wide image caps at 26,843.
-- [ ] 1.2 Implement `screenOffsets(height, viewportHeight, scale)` in `src/core/full-page.ts`: CSS offsets from `0` in steps of `viewportHeight` until `height` device rows are covered. Verify: same test file.
+  - red: `npx vitest run src/core/full-page.test.ts` → `AssertionError: expected { height: +0, capped: false } to deeply equal { height: 6000, capped: false }`
+  - note: the wide-image case first used a 20,000-CSS page, which is under the 26,843 cap; the test now uses 30,000.
+- [x] 1.2 Implement `screenOffsets(height, viewportHeight, scale)` in `src/core/full-page.ts`: CSS offsets from `0` in steps of `viewportHeight` until `height` device rows are covered. Verify: same test file.
   - tdd: yes — pure function.
   - Accept: 3000 CSS high at scale 1 with a 1000 viewport gives `[0, 1000, 2000]`; 2500 gives `[0, 1000, 2000]`; 800 gives `[0]`; a capped height stops the list at the cap.
-- [ ] 1.3 Implement `stitchSlice(scrollY, scale, coveredRows, imageHeight, outputHeight)` in `src/core/full-page.ts`: the source `y`, destination `y` and row count of a capture, skipping rows already drawn and rows past the output. Verify: same test file.
+  - red: `npx vitest run src/core/full-page.test.ts` → `AssertionError: expected [] to deeply equal [ +0, 1000, 2000 ]`
+- [x] 1.3 Implement `stitchSlice(scrollY, scale, coveredRows, imageHeight, outputHeight)` in `src/core/full-page.ts`: the source `y`, destination `y` and row count of a capture, skipping rows already drawn and rows past the output. Verify: same test file.
   - tdd: yes — pure function; the overlap of the last screen is the case to get right.
   - Accept: the first screen draws all its rows at 0; a last screen clamped to `scrollY` 1500 on a 2500-high page with a 1000 viewport draws only rows 500–999 of its capture at 2000; at scale 2 every value doubles; a capped output cuts the last slice.
-- [ ] 1.4 Implement `nextCaptureDelay(lastCaptureAt, now)` and `MIN_CAPTURE_GAP_MS = 500` in `src/core/full-page.ts`. Verify: same test file.
+  - red: `npx vitest run src/core/full-page.test.ts` → `AssertionError: expected null to deeply equal { sourceY: +0, destY: +0, rows: 1000 }`
+- [x] 1.4 Implement `nextCaptureDelay(lastCaptureAt, now)` and `MIN_CAPTURE_GAP_MS = 500` in `src/core/full-page.ts`. Verify: same test file.
   - tdd: yes — pure arithmetic.
   - Accept: no earlier capture gives 0; 200 ms after the last gives 300; 600 ms after gives 0.
-- [ ] 1.5 Add `"entire"` to `Mode` in `src/core/mode.ts`. Verify: `npm run typecheck`.
+  - red: `npx vitest run src/core/full-page.test.ts` → `AssertionError: expected -1 to be 300 // Object.is equality`
+- [x] 1.5 Add `"entire"` to `Mode` in `src/core/mode.ts`. Verify: `npm run typecheck`.
   - tdd: no — a type; the menu and command tests in section 4 cover it.
+  - checked: `npm run typecheck` passes with `"entire"` added.
 
 ## 2. Page script (`src/full-page/`)
 
