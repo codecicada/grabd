@@ -38,9 +38,10 @@
   - Accept: a stubbed injection returns its value; `tabs.get` reflects `switchTab`; `badgeHistory` lists every text set.
   - red: `npx vitest run test/fake-chrome.test.ts` → `TypeError: fake.onInject is not a function`
   - note: no `switchTab()` helper; tests set `tab.active = false` on the fake's tab, which `tabs.get` reads.
-- [ ] 3.2 Implement `createStitcher(width, height)` in `src/chrome/stitch.ts`: `add(dataUrl, slice)` decodes with `createImageBitmap` on the slice and draws at once; `toDataUrl()` encodes the PNG with `bytesToDataUrl`.
+- [x] 3.2 Implement `createStitcher(width, height)` in `src/chrome/stitch.ts`: `add(dataUrl, slice)` decodes with `createImageBitmap` on the slice and draws at once; `toDataUrl()` encodes the PNG with `bytesToDataUrl`.
   - tdd: no — `createImageBitmap` and `OffscreenCanvas` are not in jsdom; checked by hand in 5.1.
   - implemented; the drawing is checked by hand in 5.1, and `captureEntirePage` is tested with it mocked.
+  - checked 2026-12-19 by the operator: the saved PNG is one tall image with no gap, no repeated strip and no scrollbar (see 5.1).
 - [x] 3.3 Implement `captureEntirePage(tab, now, wait)` in `src/chrome/full-page.ts`: refuse blocked pages; `preparePage`; for each offset `scrollPage`, wait `nextCaptureDelay`, check `tabs.get` still active on the same address, capture, set the badge count, `stitchSlice` into the stitcher; `restorePage` in `finally`; save with `savePng`; return `"saved" | "capped" | "refused" | "busy"`. Verify: `npx vitest run src/chrome/full-page.test.ts` with `./stitch` mocked and `wait` recording delays.
   - tdd: yes — the fake records injections, captures, badge texts and downloads.
   - Accept: a 3-screen page makes 3 captures, waits at least 500 ms between them, shows badges "1", "2", "3" then "", saves one file and restores the page; a page that fits makes 1 capture; switching tabs after the first capture saves nothing, restores the page and returns `"refused"`; a refused injection or capture returns `"refused"`; a capped height saves and returns `"capped"`; a call while one runs returns `"busy"` and changes nothing.
@@ -67,12 +68,15 @@
 
 ## 5. Integration check
 
-- [ ] 5.1 Manual pass on a loaded build against every scenario in `specs/full-page-capture/spec.md` and `specs/page-capture/spec.md`, on Linux, at page zoom 100% and 200%: a long article, a page with a fixed header (github.com), a page that fits in the window, a page scrolled halfway before the capture, a tab switch mid-capture, a page past the canvas limit, Alt+Shift+F pressed twice, and the PDF viewer. Check the PNG for gaps, repeated strips and a scrollbar.
+- [x] 5.1 Manual pass on a loaded build against every scenario in `specs/full-page-capture/spec.md` and `specs/page-capture/spec.md`, on Linux, at page zoom 100% and 200%: a long article, a page with a fixed header (github.com), a page that fits in the window, a page scrolled halfway before the capture, a tab switch mid-capture, a page past the canvas limit, Alt+Shift+F pressed twice, and the PDF viewer. Check the PNG for gaps, repeated strips and a scrollbar.
   - tdd: no — manual integration in a real Chrome.
-- [ ] 5.2 Confirm no network use and no host permission: DevTools Network on the worker and the page during a capture; `chrome://extensions` shows no site access request.
+  - checked 2026-12-19 by the operator on Linux, after reloading the extension, every item of the checklist given with the pull request passed: menu order; a long article scrolled by itself, with the badge counting screens and the page returned to where it was; one PNG with no gap, repeated strip or scrollbar; a fixed header (github.com) once at the top; a page that fits gives one capture; a page scrolled halfway returns there; page zoom 200%; a tab switch saves nothing, shows "!" and restores the page; a page past the canvas limit saves its top with "!"; Alt+Shift+F twice gives one file; the PDF viewer and `chrome://` pages show "!" from the shortcut, and `chrome://extensions` greys out all three modes in the menu.
+- [x] 5.2 Confirm no network use and no host permission: DevTools Network on the worker and the page during a capture; `chrome://extensions` shows no site access request.
   - tdd: no — observed in DevTools and Chrome's extension page.
-- [ ] 5.3 `npm run typecheck`, `npm test` and `npm run build` pass; `ci` is green on the pull request.
+  - checked 2026-12-19 by the operator: no network request during a capture; `chrome://extensions` shows no site access request.
+- [x] 5.3 `npm run typecheck`, `npm test` and `npm run build` pass; `ci` is green on the pull request.
   - tdd: no — the CI run is the check.
+  - checked 2026-12-19: `ci` read `success` on pull request #3 at `9402b16` (openspec-wait-ci verdict green, merge state `CLEAN`).
 
 ## Workflow follow-up
 
