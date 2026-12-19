@@ -26,8 +26,9 @@
   - tdd: yes — fake records the injection or the refusal.
   - Accept: an ordinary page records one injection; a `chrome://` page and a refused injection record none and return `"refused"`.
   - red: `npx vitest run src/chrome/selection.test.ts` → `AssertionError: expected [] to deeply equal [ { tabId: 1, …(1) } ]`
-- [ ] 2.4 Implement `src/chrome/crop.ts`: `cropPng(dataUrl, box)` with `createImageBitmap` and `OffscreenCanvas`, returning a PNG data URL.
+- [x] 2.4 Implement `src/chrome/crop.ts`: `cropPng(dataUrl, box)` with `createImageBitmap` and `OffscreenCanvas`, returning a PNG data URL.
   - tdd: no — `createImageBitmap` and `OffscreenCanvas` are not in jsdom; checked by hand in 5.1.
+  - checked 2026-12-19 by the operator: the saved PNG holds exactly the dragged area, at page zoom 100%, 150% and 200% (see 5.1).
 - [x] 2.5 Implement `finishSelection(points, tab, now)` in `src/chrome/selection.ts`: `selectionRect`, `null` saves nothing; else `captureVisibleTab`, `cropBox`, `cropPng`, `savePng`. Verify: same test file, with `cropPng` mocked through `vi.mock`.
   - tdd: yes — fake records capture and download.
   - Accept: a 100×50 selection on an 800-wide viewport crops `{x,y,200,100}` from the fake capture and saves `grabd-<site>-…png`; a 2-pixel drag captures and saves nothing; a refused capture returns `"refused"`.
@@ -62,12 +63,16 @@
 
 ## 5. Integration check
 
-- [ ] 5.1 Manual pass on a loaded build against every scenario in `specs/area-selection/spec.md` and `specs/page-capture/spec.md`, on Linux, at device pixel ratio 1 and 2 (`--force-device-scale-factor=2`), including a page with a strict CSP (github.com), the PDF viewer, and a page with a cross-origin iframe.
+- [x] 5.1 Manual pass on a loaded build against every scenario in `specs/area-selection/spec.md` and `specs/page-capture/spec.md`, on Linux, at device pixel ratio 1 and 2 (`--force-device-scale-factor=2`), including a page with a strict CSP (github.com), the PDF viewer, and a page with a cross-origin iframe.
   - tdd: no — manual integration in a real Chrome.
-- [ ] 5.2 Confirm no network use and no host permission: DevTools Network on the worker and the page during a selection; `chrome://extensions` shows no site access request.
+  - checked 2026-12-19 by the operator on Linux: menu order and dimming; drag and release saves the area without the overlay, in any direction, clamped at the window edge; Alt+Shift+S, and one overlay when pressed twice; Escape, right-click (no context menu), a plain click and a tiny drag save nothing; the wheel does not scroll; `chrome://` pages grey out both modes and the shortcut shows the badge, as does the PDF viewer; github.com (strict CSP) and a page with an embedded YouTube player (cross-origin iframe) capture correctly.
+  - pixel ratio: checked with page zoom at 200% and 150% rather than `--force-device-scale-factor=2`; page zoom changes `devicePixelRatio` the same way for the crop. The saved PNG held exactly the dragged element at both.
+- [x] 5.2 Confirm no network use and no host permission: DevTools Network on the worker and the page during a selection; `chrome://extensions` shows no site access request.
   - tdd: no — observed in DevTools and Chrome's extension page.
-- [ ] 5.3 `npm run typecheck`, `npm test` and `npm run build` pass; `ci` is green on the pull request.
+  - checked 2026-12-19 by the operator: no network request during a selection; `chrome://extensions` shows no site access request.
+- [x] 5.3 `npm run typecheck`, `npm test` and `npm run build` pass; `ci` is green on the pull request.
   - tdd: no — the CI run is the check.
+  - checked 2026-12-18: `ci` read `success` on pull request #2 at `1d263a3` (openspec-wait-ci verdict green, merge state `CLEAN`).
 
 ## Workflow follow-up
 
