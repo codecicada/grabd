@@ -1,0 +1,62 @@
+# Tasks
+
+## 1. Core (`src/core/`)
+
+- [ ] 1.1 Implement `canvasHeight(pageHeight, scale, imageWidth)` in `src/core/full-page.ts`: `round(pageHeight × scale)` capped at 32,767 and at `floor(268435456 / imageWidth)`, with `capped: boolean`. Verify: `npx vitest run src/core/full-page.test.ts`.
+  - tdd: yes — pure arithmetic with exact expected heights.
+  - Accept: 3000 CSS at scale 2 and width 2000 gives `{ height: 6000, capped: false }`; 20,000 CSS at scale 2 gives `{ height: 32767, capped: true }`; a 10,000-wide image caps at 26,843.
+- [ ] 1.2 Implement `screenOffsets(height, viewportHeight, scale)` in `src/core/full-page.ts`: CSS offsets from `0` in steps of `viewportHeight` until `height` device rows are covered. Verify: same test file.
+  - tdd: yes — pure function.
+  - Accept: 3000 CSS high at scale 1 with a 1000 viewport gives `[0, 1000, 2000]`; 2500 gives `[0, 1000, 2000]`; 800 gives `[0]`; a capped height stops the list at the cap.
+- [ ] 1.3 Implement `stitchSlice(scrollY, scale, coveredRows, imageHeight, outputHeight)` in `src/core/full-page.ts`: the source `y`, destination `y` and row count of a capture, skipping rows already drawn and rows past the output. Verify: same test file.
+  - tdd: yes — pure function; the overlap of the last screen is the case to get right.
+  - Accept: the first screen draws all its rows at 0; a last screen clamped to `scrollY` 1500 on a 2500-high page with a 1000 viewport draws only rows 500–999 of its capture at 2000; at scale 2 every value doubles; a capped output cuts the last slice.
+- [ ] 1.4 Implement `nextCaptureDelay(lastCaptureAt, now)` and `MIN_CAPTURE_GAP_MS = 500` in `src/core/full-page.ts`. Verify: same test file.
+  - tdd: yes — pure arithmetic.
+  - Accept: no earlier capture gives 0; 200 ms after the last gives 300; 600 ms after gives 0.
+- [ ] 1.5 Add `"entire"` to `Mode` in `src/core/mode.ts`. Verify: `npm run typecheck`.
+  - tdd: no — a type; the menu and command tests in section 4 cover it.
+
+## 2. Page script (`src/full-page/`)
+
+- [ ] 2.1 Implement `preparePage()`, `scrollPage(y, hideFixed)` and `restorePage()` in `src/full-page/page.ts`, each self-contained, sharing state on a `window` property: save scroll position and changed inline styles; `scroll-behavior: auto` and `scrollbar-width: none` on the root; hide `fixed` and `sticky` elements with `visibility: hidden !important` when asked; wait two animation frames after a scroll; return `{ pageHeight, viewport }` and the real `scrollY`; restore everything. Verify: `npx vitest run src/full-page/page.test.ts` (jsdom, `scrollTo` and `requestAnimationFrame` stubbed).
+  - tdd: yes — jsdom shows the styles set and restored and the scroll calls made.
+  - Accept: after `preparePage` the root has `scrollbar-width: none` and `scrollTo(0, 0)` was called; `scrollPage(500, true)` hides a fixed and a sticky element and returns `scrollY`; `scrollPage(0, false)` hides nothing; `restorePage` brings back the original inline styles, including an element's own `visibility`, and the original scroll position.
+
+## 3. Chrome adapter (`src/chrome/`, `test/`)
+
+- [ ] 3.1 Extend `test/fake-chrome.ts`: `executeScript` calls a per-function stub (`onInject(func, handler)`) and returns its result; `tabs.get(id)`; `switchTab()` makes the capturing tab inactive; badge texts are recorded in order. Verify: `npx vitest run test/fake-chrome.test.ts`.
+  - tdd: yes — the smoke test asserts the new fake behaviour first.
+  - Accept: a stubbed injection returns its value; `tabs.get` reflects `switchTab`; `badgeHistory` lists every text set.
+- [ ] 3.2 Implement `createStitcher(width, height)` in `src/chrome/stitch.ts`: `add(dataUrl, slice)` decodes with `createImageBitmap` on the slice and draws at once; `toDataUrl()` encodes the PNG with `bytesToDataUrl`.
+  - tdd: no — `createImageBitmap` and `OffscreenCanvas` are not in jsdom; checked by hand in 5.1.
+- [ ] 3.3 Implement `captureEntirePage(tab, now, wait)` in `src/chrome/full-page.ts`: refuse blocked pages; `preparePage`; for each offset `scrollPage`, wait `nextCaptureDelay`, check `tabs.get` still active on the same address, capture, set the badge count, `stitchSlice` into the stitcher; `restorePage` in `finally`; save with `savePng`; return `"saved" | "capped" | "refused" | "busy"`. Verify: `npx vitest run src/chrome/full-page.test.ts` with `./stitch` mocked and `wait` recording delays.
+  - tdd: yes — the fake records injections, captures, badge texts and downloads.
+  - Accept: a 3-screen page makes 3 captures, waits at least 500 ms between them, shows badges "1", "2", "3" then "", saves one file and restores the page; a page that fits makes 1 capture; switching tabs after the first capture saves nothing, restores the page and returns `"refused"`; a refused injection or capture returns `"refused"`; a capped height saves and returns `"capped"`; a call while one runs returns `"busy"` and changes nothing.
+
+## 4. Wiring, menu, manifest, docs
+
+- [ ] 4.1 Route `entire` in `src/background.ts`: `captureActiveTab("entire")` calls `captureEntirePage`; `"refused"` and `"capped"` call `flagRefused`; add `"capture-entire-page": "entire"` to `COMMANDS`; accept `entire` in `isCaptureRequest`. Verify: `npx vitest run src/background.test.ts`.
+  - tdd: yes — fake chrome drives the message and the command.
+  - Accept: the popup message with `mode: "entire"` and the `capture-entire-page` command each start one entire-page capture; a blocked page shows "!".
+- [ ] 4.2 Add "Entire page" to `MODES` in `src/popup/render.ts`, after "Selection". Verify: `npx vitest run src/popup/render.test.ts`.
+  - tdd: yes — the menu test lists the three labels and both states.
+  - Accept: three buttons in order; all disabled on a blocked page; picking the third calls back with `"entire"`.
+- [ ] 4.3 In `public/manifest.json`, add `capture-entire-page` with suggested key `Alt+Shift+F` and description "Capture the entire page", and set `minimum_chrome_version` to `121`. Verify: `npm run build` and read `dist/manifest.json`.
+  - tdd: no — configuration, read after the build.
+  - Accept: three commands with V, S and F; no new permission; no `host_permissions`.
+- [ ] 4.4 Update `README.md`: Entire page no longer "coming next", its shortcut row, a line on what happens during the capture (the page scrolls by itself, the button counts screens, inner scroll panels not yet), the `scripting` row covering the page script, the minimum Chrome version, and the status line. Verify: read the rendered README.
+  - tdd: no — documentation.
+
+## 5. Integration check
+
+- [ ] 5.1 Manual pass on a loaded build against every scenario in `specs/full-page-capture/spec.md` and `specs/page-capture/spec.md`, on Linux, at page zoom 100% and 200%: a long article, a page with a fixed header (github.com), a page that fits in the window, a page scrolled halfway before the capture, a tab switch mid-capture, a page past the canvas limit, Alt+Shift+F pressed twice, and the PDF viewer. Check the PNG for gaps, repeated strips and a scrollbar.
+  - tdd: no — manual integration in a real Chrome.
+- [ ] 5.2 Confirm no network use and no host permission: DevTools Network on the worker and the page during a capture; `chrome://extensions` shows no site access request.
+  - tdd: no — observed in DevTools and Chrome's extension page.
+- [ ] 5.3 `npm run typecheck`, `npm test` and `npm run build` pass; `ci` is green on the pull request.
+  - tdd: no — the CI run is the check.
+
+## Workflow follow-up
+
+- Open the pull request, verify `ci` green on its head, archive the change, verify the apply, merge on explicit request.
