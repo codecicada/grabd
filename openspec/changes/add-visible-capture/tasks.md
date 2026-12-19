@@ -41,8 +41,9 @@
 
 - [ ] 4.1 Add `popup.html` and `src/popup/popup.css` (light and dark via `prefers-color-scheme`). Verify: the popup opens from the built extension with no console error.
   - tdd: no — markup and style, checked by hand.
-- [ ] 4.2 Implement `renderMenu(root, capturable)` in `src/popup/render.ts`: one button "Visible part"; when not capturable, the button is disabled and a line reads "Chrome does not allow screenshots of this page." Uses `textContent` only. Verify: `src/popup/render.test.ts` (jsdom) asserts one entry and no other mode, and the disabled state with the reason. Acceptance: matches "Menu lists only the modes that exist" and "Menu on a Chrome page".
+- [x] 4.2 Implement `renderMenu(root, capturable)` in `src/popup/render.ts`: one button "Visible part"; when not capturable, the button is disabled and a line reads "Chrome does not allow screenshots of this page." Uses `textContent` only. Verify: `src/popup/render.test.ts` (jsdom) asserts one entry and no other mode, and the disabled state with the reason. Acceptance: matches "Menu lists only the modes that exist" and "Menu on a Chrome page".
   - tdd: yes — DOM output is checkable in jsdom.
+  - red: `npx vitest run src/popup/render.test.ts` → `AssertionError: expected [] to deeply equal [ 'Visible part' ]`
 - [ ] 4.3 Implement `src/popup/popup.ts`: query the active tab, render, and on click send `{ type: "capture", mode: "visible" }` then `window.close()`. Verify: manual on a loaded build — choosing "Visible part" saves a PNG and the menu is not in the image.
   - tdd: no — glue between Chrome and the tested renderer, checked by hand.
 
