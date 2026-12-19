@@ -35,12 +35,15 @@
 
 ## 4. Integration check
 
-- [ ] 4.1 Manual pass on a loaded build against every scenario in both delta specs, on Linux: a test page 50,000 CSS pixels tall at page zoom 100% and 200% (two and four parts), a page under the limit (one file, no number), a tab switch during the second part, a very wide page. Open the parts in order and check the joins for a gap or a repeated row.
+- [x] 4.1 Manual pass on a loaded build against every scenario in both delta specs, on Linux: a test page 50,000 CSS pixels tall at page zoom 100% and 200% (two and four parts), a page under the limit (one file, no number), a tab switch during the second part, a very wide page. Open the parts in order and check the joins for a gap or a repeated row.
   - tdd: no — manual integration in a real Chrome.
-- [ ] 4.2 Confirm no network use and no host permission: DevTools Network on the worker and the page during a capture; `chrome://extensions` shows no site access request.
+  - result (2026-12-19, Linux, by the user): all OK — a test page of 1000 numbered rows, 50,000 CSS pixels tall, built in the DevTools console, saved as two parts at page zoom 100% and four at 200%, joining row to row with no gap, no repeat and no "!"; a page under the limit saved as one file without a number; a tab switch during the second part saved nothing and showed "!"; a very wide page gave shorter parts with a clean join.
+- [x] 4.2 Confirm no network use and no host permission: DevTools Network on the worker and the page during a capture; `chrome://extensions` shows no site access request.
   - tdd: no — observed in DevTools and Chrome's extension page.
-- [ ] 4.3 `npm run typecheck`, `npm test` and `npm run build` pass; `ci` is green on the pull request.
+  - result: no request from the worker or the page during a capture; no site access requested.
+- [x] 4.3 `npm run typecheck`, `npm test` and `npm run build` pass; `ci` is green on the pull request.
   - tdd: no — the CI run is the check.
+  - result: fresh clone of `065a010` passes typecheck, 118 tests and build; `ci` green on PR #6 at `065a010`.
 
 ## Workflow follow-up
 
