@@ -10,9 +10,10 @@
   - tdd: no — observed on the built zip.
   - Accept: both runs give the same `sha256sum`; `git status --porcelain` does not list the zip; `unzip -t` reports no errors.
   - result: a second run matched the first `sha256sum`; `unzip -t` found no errors; `git status --porcelain` does not list the zip (`*.zip` was already ignored).
-- [ ] 1.3 Replace `npm run build` with `npm run package` in `.github/workflows/ci.yml`. Verify: CI on the pull request.
+- [x] 1.3 Replace `npm run build` with `npm run package` in `.github/workflows/ci.yml`. Verify: CI on the pull request.
   - tdd: no — the CI run is the check.
   - Accept: the workflow names `npm run package`; `ci` is green.
+  - result: run 50547833023 on `3c8ef2e` (pull request #7) shows the step `Run npm run package` succeeding with `grabd-0.1.0.zip: 9 files`; `ci` green, merge state `CLEAN`.
 - [x] 1.4 Add a "Package for the store" line to the README's build section. Verify: read the README.
   - tdd: no — documentation.
   - Accept: the README shows `npm run package` and the zip name.
@@ -78,8 +79,9 @@
 - [x] 5.2 Confirm `dist/manifest.json` lists only `activeTab`, `downloads` and `scripting`, and no host permissions. Verify: `node -e` prints them.
   - tdd: no — observed on the built manifest.
   - result: `node -e` on `dist/manifest.json` prints `[ 'activeTab', 'downloads', 'scripting' ]` and no `host_permissions`.
-- [ ] 5.3 `npm run typecheck`, `npm test` and `npm run package` pass; `ci` is green on the pull request.
+- [x] 5.3 `npm run typecheck`, `npm test` and `npm run package` pass; `ci` is green on the pull request.
   - tdd: no — the CI run is the check.
+  - result: locally and on a fresh clone of `767bb55`: typecheck ok, 125 tests passed, the zip built; in CI run 50547833023 on `3c8ef2e`, the same three steps succeeded, 125 passed.
 
 ## Workflow follow-up
 
