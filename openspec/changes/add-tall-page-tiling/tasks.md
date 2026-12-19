@@ -2,28 +2,35 @@
 
 ## 1. Core (`src/core/`)
 
-- [ ] 1.1 Replace `canvasHeight` in `src/core/full-page.ts` with `imageParts(pageHeight, scale, width)`, returning the part heights in device pixels, each at most `min(32767, floor(268435456 / width))`, the last shorter. Move its tests to the new function. Verify: `npx vitest run src/core/full-page.test.ts`.
+- [x] 1.1 Replace `canvasHeight` in `src/core/full-page.ts` with `imageParts(pageHeight, scale, width)`, returning the part heights in device pixels, each at most `min(32767, floor(268435456 / width))`, the last shorter. Move its tests to the new function. Verify: `npx vitest run src/core/full-page.test.ts`.
   - tdd: yes — pure arithmetic with exact part heights.
+  - red: `npx vitest run src/core` → `AssertionError: expected [] to deeply equal [ 6000 ]`
   - Accept: `imageParts(3000, 2, 2000)` is `[6000]`; `imageParts(40000, 1, 1000)` is `[32767, 7233]`; `imageParts(30000, 1, 10000)` is `[26843, 3157]`; `imageParts(20000, 2, 2000)` is `[32767, 7233]`.
-- [ ] 1.2 Add `splitSlice(slice, parts)`: the pieces of `slice` (whose `destY` counts from the top of the whole image) in each part it crosses, as `{ part, slice }` with `sourceY`, `destY` and `rows` adjusted. Verify: same test file.
+- [x] 1.2 Add `splitSlice(slice, parts)`: the pieces of `slice` (whose `destY` counts from the top of the whole image) in each part it crosses, as `{ part, slice }` with `sourceY`, `destY` and `rows` adjusted. Verify: same test file.
   - tdd: yes — pure arithmetic.
+  - red: `npx vitest run src/core` → `FAIL src/core/full-page.test.ts > splitSlice > keeps a slice inside one part as it is`
   - Accept: a slice inside part 0 gives one piece unchanged; a slice of 1200 rows at `destY` 32,000 with parts `[32767, 7233]` gives 767 rows into part 0 at 32,000 and 433 rows into part 1 at 0, its `sourceY` 767 rows further down.
-- [ ] 1.3 Make `fileName(url, date, part?)` in `src/core/file-name.ts` add `-<part>` before `.png` when `part` is given. Verify: `npx vitest run src/core/file-name.test.ts`.
+- [x] 1.3 Make `fileName(url, date, part?)` in `src/core/file-name.ts` add `-<part>` before `.png` when `part` is given. Verify: `npx vitest run src/core/file-name.test.ts`.
   - tdd: yes — pure string building.
+  - red: `npx vitest run src/core` → `AssertionError: expected 'grabd-example.com-2026-12-19-214005.p…' to be 'grabd-example.com-2026-12-19-214005-2…' // Object.is equality`
   - Accept: part 2 of `https://example.com/` at 2026-12-19 21:40:05 is `grabd-example.com-2026-12-19-214005-2.png`; no part gives today's name.
 
 ## 2. Chrome adapter (`src/chrome/`, `src/background.ts`)
 
-- [ ] 2.1 Give `savePng` in `src/chrome/capture.ts` an optional `part`, passed to `fileName`. Verify: `npx vitest run src/chrome/capture.test.ts`.
+- [x] 2.1 Give `savePng` in `src/chrome/capture.ts` an optional `part`, passed to `fileName`. Verify: `npx vitest run src/chrome/capture.test.ts`.
   - tdd: yes — the fake records the download's file name.
+  - red: `npx vitest run src/chrome src/background.test.ts` → `FAIL src/chrome/capture.test.ts > savePng > adds the part number to the file name of one part`
   - Accept: `savePng(url, tabUrl, now, 3)` downloads under the `-3.png` name; without `part`, today's name.
-- [ ] 2.2 In `captureEntirePage` (`src/chrome/full-page.ts`), size the work with `imageParts`, keep one stitcher at a time, draw each slice through `splitSlice`, encode a part when its rows are complete, and save all parts at the end, numbered when there is more than one. Drop `"capped"` from `EntireResult` and from `background.ts`. Verify: `npx vitest run src/chrome/full-page.test.ts src/background.test.ts` with `./stitch` mocked.
+- [x] 2.2 In `captureEntirePage` (`src/chrome/full-page.ts`), size the work with `imageParts`, keep one stitcher at a time, draw each slice through `splitSlice`, encode a part when its rows are complete, and save all parts at the end, numbered when there is more than one. Drop `"capped"` from `EntireResult` and from `background.ts`. Verify: `npx vitest run src/chrome/full-page.test.ts src/background.test.ts` with `./stitch` mocked.
   - tdd: yes — the fake records stitcher sizes, slices and downloads.
+  - red: `npx vitest run src/chrome src/background.test.ts` → `AssertionError: expected 'refused' to be 'saved' // Object.is equality`
+  - note: the red came with 1.1, which removed `canvasHeight` while the loop still imported it, so every loop test failed, the new part tests with them; they pass only with the loop rewritten.
+  - note: after the last screen, a part that rounding left short is encoded as drawn, so a one-row shortfall never turns a capture into a refusal.
   - Accept: a 1000-wide, 40,000-tall page at scale 1 creates stitchers of 1000×32,767 then 1000×7,233, saves two files named `-1.png` and `-2.png` in that order, and returns `"saved"`; a tab switch after the first part saves nothing; a short page saves one file without a number; no `"capped"` result and no "!" for a tall page.
 
 ## 3. Docs
 
-- [ ] 3.1 Update `README.md`: a page past Chrome's image size limit is saved as numbered parts; with "Ask where to save each file" on, Chrome asks once per part; the status line. Verify: read the rendered README.
+- [x] 3.1 Update `README.md`: a page past Chrome's image size limit is saved as numbered parts; with "Ask where to save each file" on, Chrome asks once per part; the status line. Verify: read the rendered README.
   - tdd: no — documentation.
 
 ## 4. Integration check

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { installFakeChrome, type FakeChrome } from "../../test/fake-chrome";
-import { captureVisible } from "./capture";
+import { captureVisible, savePng } from "./capture";
 
 let fake: FakeChrome;
 beforeEach(() => {
@@ -36,5 +36,17 @@ describe("captureVisible", () => {
     const tab = fake.addTab({ url: "https://example.com/" });
     expect(await captureVisible(tab, at)).toBe("refused");
     expect(fake.downloads).toEqual([]);
+  });
+});
+
+describe("savePng", () => {
+  it("adds the part number to the file name of one part", async () => {
+    await savePng("data:image/png;base64,PART", "https://example.com/", at, 3);
+    expect(fake.downloads.map((d) => d.filename)).toEqual(["grabd-example.com-2026-12-18-183012-3.png"]);
+  });
+
+  it("names a whole capture without a part number", async () => {
+    await savePng("data:image/png;base64,WHOLE", "https://example.com/", at);
+    expect(fake.downloads.map((d) => d.filename)).toEqual(["grabd-example.com-2026-12-18-183012.png"]);
   });
 });

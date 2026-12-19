@@ -1,12 +1,12 @@
 import { isCapturable } from "../core/capturable";
-import { canvasHeight, deviceArea, nextCaptureDelay, screenOffsets, stitchSlice } from "../core/full-page";
+import { deviceArea, imageParts, nextCaptureDelay, screenOffsets, splitSlice, stitchSlice } from "../core/full-page";
 import { pngSize } from "../core/png";
 import { preparePage, restorePage, scrollPage, type PageMetrics } from "../full-page/page";
 import { savePng } from "./capture";
 import { createStitcher, type Stitcher } from "./stitch";
 
-/** "capped": saved, but cut at Chrome's canvas limit. "busy": another capture is running. */
-export type EntireResult = "saved" | "capped" | "refused" | "busy";
+/** "busy": another capture is running. */
+export type EntireResult = "saved" | "refused" | "busy";
 
 const PROGRESS_COLOR = "#2563eb";
 
@@ -16,7 +16,8 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 /**
  * Captures the whole of `tab`: scrolls it screen by screen, captures each screen at the pace
- * Chrome allows, joins them into one PNG and saves it. The page is put back as it was, whatever
+ * Chrome allows, joins them into one PNG, or into several when the page is taller than one image may be, and
+ * saves them. The page is put back as it was, whatever
  * happens. "refused", with nothing saved, when Chrome refuses the script or a capture, or when
  * the user leaves the tab. `wait` and `clock` are there for tests.
  */
@@ -31,27 +32,33 @@ export async function captureEntirePage(
   running = true;
   try {
     await chrome.action.setBadgeBackgroundColor({ color: PROGRESS_COLOR });
-    let joined: { dataUrl: string; capped: boolean } | null;
+    let parts: string[] | null;
     try {
-      joined = await scrollAndJoin({ ...tab, id: tab.id }, wait, clock);
+      parts = await scrollAndJoin({ ...tab, id: tab.id }, wait, clock);
     } catch {
-      joined = null;
+      parts = null;
     }
-    if (joined === null) return "refused";
-    await savePng(joined.dataUrl, tab.url, now);
-    return joined.capped ? "capped" : "saved";
+    if (parts === null) return "refused";
+    // Saved only now, so a capture stopped midway leaves nothing in Downloads.
+    for (const [index, dataUrl] of parts.entries()) {
+      await savePng(dataUrl, tab.url, now, parts.length > 1 ? index + 1 : undefined);
+    }
+    return "saved";
   } finally {
     await chrome.action.setBadgeText({ text: "" });
     running = false;
   }
 }
 
-/** The capture loop. `null` when the user left the tab; throws when Chrome refuses. */
+/**
+ * The capture loop: the PNG data URLs of the parts, top first. `null` when the user left the
+ * tab; throws when Chrome refuses.
+ */
 async function scrollAndJoin(
   tab: { id: number; windowId: number; url?: string },
   wait: (ms: number) => Promise<void>,
   clock: () => number,
-): Promise<{ dataUrl: string; capped: boolean } | null> {
+): Promise<string[] | null> {
   const inject = async <T>(func: (...args: never[]) => unknown, args?: unknown[]): Promise<T> => {
     const [frame] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
@@ -65,11 +72,13 @@ async function scrollAndJoin(
   try {
     if (!(metrics.viewport.width > 0 && metrics.viewport.height > 0)) return null;
     let offsets = [0];
+    // One canvas at a time: a part is encoded, and its canvas dropped, as soon as it is full.
     let stitcher: Stitcher | undefined;
+    const joined: string[] = [];
+    let parts: number[] = [];
     let scale = 1;
     let area = { x: 0, y: 0, width: 0, height: 0 };
     let height = 0;
-    let capped = false;
     let covered = 0;
     let lastCaptureAt: number | undefined;
 
@@ -85,25 +94,32 @@ async function scrollAndJoin(
       await chrome.action.setBadgeText({ text: String(screen + 1) });
 
       const image = pngSize(dataUrl);
-      if (stitcher === undefined) {
+      if (parts.length === 0) {
         // The scale covers both the pixel ratio and page zoom, as in selection.
         scale = image.width / metrics.viewport.width;
         // What scrolls, the page or a panel, as device pixels in the capture.
         area = deviceArea(metrics.area, scale, image);
         if (!(area.width > 0 && area.height > 0)) return null;
-        ({ height, capped } = canvasHeight(metrics.pageHeight, scale, area.width));
+        parts = imageParts(metrics.pageHeight, scale, area.width);
+        height = parts.reduce((sum, rows) => sum + rows, 0);
         // Step by the rows one capture holds, so rounding never leaves a gap between screens.
         offsets = screenOffsets(height, area.height / scale, scale);
-        stitcher = createStitcher(area.width, height);
       }
       const slice = stitchSlice(scrollY, scale, covered, area, height);
-      if (slice !== null) {
-        await stitcher.add(dataUrl, slice);
-        covered = slice.destY + slice.rows;
+      if (slice === null) continue;
+      for (const piece of splitSlice(slice, parts)) {
+        stitcher ??= createStitcher(area.width, parts[piece.part] ?? 0);
+        await stitcher.add(dataUrl, piece.slice);
+        if (piece.slice.destY + piece.slice.rows >= (parts[piece.part] ?? 0)) {
+          joined.push(await stitcher.toDataUrl());
+          stitcher = undefined;
+        }
       }
+      covered = slice.destY + slice.rows;
     }
-    if (stitcher === undefined) return null;
-    return { dataUrl: await stitcher.toDataUrl(), capped };
+    // A part that rounding left a row short is saved as drawn rather than lost.
+    if (stitcher !== undefined) joined.push(await stitcher.toDataUrl());
+    return joined.length > 0 ? joined : null;
   } finally {
     await inject(restorePage).catch(() => {});
   }
