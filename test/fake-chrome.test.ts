@@ -25,4 +25,18 @@ describe("fake chrome", () => {
     fake.refuseCaptures();
     await expect(chrome.tabs.captureVisibleTab(1, { format: "png" })).rejects.toThrow();
   });
+
+  it("records an injection, refuses one when told to, and passes the sender", async () => {
+    const func = () => {};
+    await chrome.scripting.executeScript({ target: { tabId: 4 }, func });
+    expect(fake.injections).toEqual([{ tabId: 4, func }]);
+    fake.refuseInjection();
+    await expect(chrome.scripting.executeScript({ target: { tabId: 4 }, func })).rejects.toThrow();
+
+    const senders: unknown[] = [];
+    chrome.runtime.onMessage.addListener((_m, sender) => void senders.push(sender));
+    await fake.sendMessage({ type: "x" });
+    await fake.sendMessage({ type: "x" }, { id: "other" });
+    expect(senders).toEqual([{ id: chrome.runtime.id }, { id: "other" }]);
+  });
 });

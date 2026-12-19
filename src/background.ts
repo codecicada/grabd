@@ -1,32 +1,67 @@
 import { flagRefused } from "./chrome/badge";
-import { captureVisible, type CaptureResult } from "./chrome/capture";
+import { captureVisible } from "./chrome/capture";
+import { finishSelection, startSelection, type SelectionMessage } from "./chrome/selection";
+import type { Mode } from "./core/mode";
 
 /** The message the popup sends when the user picks a mode. */
 export interface CaptureRequest {
   type: "capture";
-  mode: "visible";
+  mode: Mode;
 }
+
+const COMMANDS: Record<string, Mode> = {
+  "capture-visible": "visible",
+  "capture-selection": "selection",
+};
 
 function isCaptureRequest(message: unknown): message is CaptureRequest {
   const m = message as Partial<CaptureRequest> | null;
-  return m?.type === "capture" && m.mode === "visible";
+  return m?.type === "capture" && (m.mode === "visible" || m.mode === "selection");
 }
 
-async function captureActiveTab(): Promise<CaptureResult> {
+function isSelectionMessage(message: unknown): message is SelectionMessage {
+  const m = message as Partial<SelectionMessage> | null;
+  const isPoint = (p: unknown) =>
+    typeof (p as { x?: unknown })?.x === "number" && typeof (p as { y?: unknown })?.y === "number";
+  return (
+    m?.type === "selection" &&
+    isPoint(m.start) &&
+    isPoint(m.end) &&
+    typeof m.viewport?.width === "number" &&
+    typeof m.viewport?.height === "number"
+  );
+}
+
+async function captureActiveTab(mode: Mode): Promise<void> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const result = tab === undefined ? "refused" : await captureVisible(tab, new Date());
+  let result: string = "refused";
+  if (tab !== undefined) {
+    result = mode === "visible" ? await captureVisible(tab, new Date()) : await startSelection(tab);
+  }
   if (result === "refused") await flagRefused();
-  return result;
 }
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (!isCaptureRequest(message)) return;
-  // Answer at once so the popup can close; the capture runs on here.
-  sendResponse();
-  void captureActiveTab();
+async function saveSelection(
+  message: SelectionMessage,
+  tab: { windowId: number; url?: string },
+): Promise<void> {
+  if ((await finishSelection(message, tab, new Date())) === "refused") await flagRefused();
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (isCaptureRequest(message)) {
+    // Answer at once so the popup can close; the capture runs on here.
+    sendResponse();
+    void captureActiveTab(message.mode);
+    return;
+  }
+  // Only the overlay grabd injected can send this: web pages cannot message the extension.
+  if (isSelectionMessage(message) && sender.id === chrome.runtime.id && sender.tab !== undefined) {
+    void saveSelection(message, sender.tab);
+  }
 });
 
 chrome.commands.onCommand.addListener((command) => {
-  if (command !== "capture-visible") return;
-  void captureActiveTab();
+  const mode = COMMANDS[command];
+  if (mode !== undefined) void captureActiveTab(mode);
 });

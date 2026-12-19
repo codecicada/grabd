@@ -1,6 +1,11 @@
-export type Mode = "visible";
+import type { Mode } from "../core/mode";
 
-const MODES: { mode: Mode; label: string }[] = [{ mode: "visible", label: "Visible part" }];
+export type { Mode };
+
+const MODES: { mode: Mode; label: string }[] = [
+  { mode: "visible", label: "Visible part" },
+  { mode: "selection", label: "Selection" },
+];
 
 /** Draws the menu of capture modes into `root`, replacing what was there. */
 export function renderMenu(root: HTMLElement, capturable: boolean, pick: (mode: Mode) => void): void {

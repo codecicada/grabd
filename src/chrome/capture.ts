@@ -18,11 +18,16 @@ export async function captureVisible(
   } catch {
     return "refused";
   }
+  await savePng(dataUrl, tab.url, now);
+  return "saved";
+}
+
+/** Saves a PNG data URL to Downloads, named after the page `url` and the time `now`. */
+export async function savePng(dataUrl: string, url: string | undefined, now: Date): Promise<void> {
   await chrome.downloads.download({
     url: dataUrl,
-    filename: fileName(tab.url, now),
+    filename: fileName(url, now),
     saveAs: false,
     conflictAction: "uniquify",
   });
-  return "saved";
 }
