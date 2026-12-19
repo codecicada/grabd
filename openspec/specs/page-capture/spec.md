@@ -15,12 +15,18 @@ Clicking the grabd toolbar button SHALL open a menu that lists each capture mode
 - **THEN** grabd captures what the window shows of that page
 - **AND** the menu closes
 
+#### Scenario: Start a selection from the menu
+- **GIVEN** an ordinary web page is the active tab
+- **WHEN** the user clicks the grabd button and chooses "Selection"
+- **THEN** the menu closes
+- **AND** the page shows the selection overlay
+
 #### Scenario: Menu lists only the modes that exist
 - **WHEN** the user opens the menu
-- **THEN** it lists "Visible part" and no other mode
+- **THEN** it lists "Visible part" and "Selection", in that order, and no other mode
 
 ### Requirement: Keyboard shortcut per mode
-Each capture mode SHALL have its own keyboard command that captures the active tab without opening the menu. grabd SHALL suggest Alt+Shift+V for the visible part.
+Each capture mode SHALL have its own keyboard command that captures the active tab without opening the menu. grabd SHALL suggest Alt+Shift+V for the visible part and Alt+Shift+S for the selection.
 
 #### Scenario: Capture the visible part with the shortcut
 - **GIVEN** an ordinary web page is the active tab
@@ -28,23 +34,35 @@ Each capture mode SHALL have its own keyboard command that captures the active t
 - **THEN** grabd captures what the window shows of that page
 - **AND** no menu opens
 
+#### Scenario: Start a selection with the shortcut
+- **GIVEN** an ordinary web page is the active tab
+- **WHEN** the user presses Alt+Shift+S
+- **THEN** the page shows the selection overlay
+- **AND** no menu opens
+
 #### Scenario: User changes the shortcut
 - **WHEN** the user assigns another key to the visible-part command at `chrome://extensions/shortcuts`
 - **THEN** that key captures the visible part
 
 ### Requirement: Blocked pages are refused visibly
-When Chrome does not allow the active tab to be captured, grabd SHALL take no screenshot and SHALL say so. In the menu, the mode is shown disabled with the reason. From a shortcut, the grabd button shows a "!" badge for a few seconds.
+When Chrome does not allow the active tab to be captured, grabd SHALL take no screenshot and SHALL say so. In the menu, every mode is shown disabled with the reason. From a shortcut, the grabd button shows a "!" badge for a few seconds.
 
 #### Scenario: Menu on a Chrome page
 - **GIVEN** the active tab is a `chrome://` page
 - **WHEN** the user opens the menu
-- **THEN** "Visible part" is disabled
+- **THEN** "Visible part" and "Selection" are disabled
 - **AND** the menu says Chrome does not allow screenshots of this page
 
 #### Scenario: Shortcut on a blocked page
 - **GIVEN** the active tab is a page Chrome does not allow grabd to capture
-- **WHEN** the user presses Alt+Shift+V
+- **WHEN** the user presses Alt+Shift+V or Alt+Shift+S
 - **THEN** no file is saved
+- **AND** the grabd button shows a "!" badge, which clears by itself
+
+#### Scenario: Chrome refuses the selection overlay
+- **GIVEN** Chrome does not let grabd draw on the active tab, as in its PDF viewer
+- **WHEN** the user starts a selection from the menu or the shortcut
+- **THEN** no overlay appears and no file is saved
 - **AND** the grabd button shows a "!" badge, which clears by itself
 
 ### Requirement: Capture only on the user's request
