@@ -15,10 +15,12 @@
 
 ## 2. Core (`src/core/`)
 
-- [ ] 2.1 Implement `fileName(url: string, date: Date): string` in `src/core/file-name.ts`: `grabd-<host>-<YYYY>-<MM>-<DD>-<HHMMSS>.png` in local time, `page` when the URL has no host name. Verify: `src/core/file-name.test.ts` covers "Named after the site" (`https://cloud.espritrebelle.com/index.php/apps/files` at 2026-12-18 18:30:12 → `grabd-cloud.espritrebelle.com-2026-12-18-183012.png`), zero-padding of single-digit months and hours, and "Page without a host name" (`file:///home/a.html` → `page`). Acceptance: matches spec "File name gives site, date and time".
+- [x] 2.1 Implement `fileName(url: string, date: Date): string` in `src/core/file-name.ts`: `grabd-<host>-<YYYY>-<MM>-<DD>-<HHMMSS>.png` in local time, `page` when the URL has no host name. Verify: `src/core/file-name.test.ts` covers "Named after the site" (`https://cloud.espritrebelle.com/index.php/apps/files` at 2026-12-18 18:30:12 → `grabd-cloud.espritrebelle.com-2026-12-18-183012.png`), zero-padding of single-digit months and hours, and "Page without a host name" (`file:///home/a.html` → `page`). Acceptance: matches spec "File name gives site, date and time".
   - tdd: yes — pure function with exact expected strings.
-- [ ] 2.2 Implement `isCapturable(url: string | undefined): boolean` in `src/core/capturable.ts`: false for `undefined`, `chrome://`, `chrome-extension://`, `devtools://`, `view-source:`, `about:`, `https://chromewebstore.google.com/` and `https://chrome.google.com/webstore`; true for other `http`, `https` and `file` URLs. Verify: `src/core/capturable.test.ts` has one case per prefix plus an ordinary `https` page. Acceptance: matches spec "Menu on a Chrome page".
+  - red: `npx vitest run src/core/file-name.test.ts` → `AssertionError: expected '' to be 'grabd-cloud.espritrebelle.com-2026-12…'`
+- [x] 2.2 Implement `isCapturable(url: string | undefined): boolean` in `src/core/capturable.ts`: false for `undefined`, `chrome://`, `chrome-extension://`, `devtools://`, `view-source:`, `about:`, `https://chromewebstore.google.com/` and `https://chrome.google.com/webstore`; true for other `http`, `https` and `file` URLs. Verify: `src/core/capturable.test.ts` has one case per prefix plus an ordinary `https` page. Acceptance: matches spec "Menu on a Chrome page".
   - tdd: yes — pure predicate.
+  - red: `npx vitest run src/core/capturable.test.ts` → `AssertionError: expected true to be false`
 
 ## 3. Chrome adapter (`src/chrome/`, `test/`)
 
