@@ -1,0 +1,45 @@
+# Tasks
+
+## 1. Core (`src/core/full-page.ts`)
+
+- [ ] 1.1 Implement `deviceArea(area, scale, image)`: the CSS area times `scale`, each edge rounded, clipped to the image. Verify: `npx vitest run src/core/full-page.test.ts`.
+  - tdd: yes — pure arithmetic with exact expected rectangles.
+  - Accept: the whole 800×600 window at scale 2 on a 1600×1200 image gives `{ x: 0, y: 0, width: 1600, height: 1200 }`; a panel `{ x: 250, y: 64, width: 600, height: 536 }` gives `{ x: 500, y: 128, width: 1200, height: 1072 }`; an area past the image's edge stops at it.
+- [ ] 1.2 Refactor `stitchSlice(scrollY, scale, coveredRows, area, outputHeight)` to take the device area instead of the image height and return `{ sourceX, sourceY, width, destY, rows }`, with `sourceY` offset by the area's top. Update its existing tests to pass the full-image area. Verify: same test file.
+  - tdd: yes — the panel case fails first; the existing cases must keep their results with the full-image area.
+  - Accept: the existing first-screen, clamped-last-screen, scale-2 and capped cases give the same rows with `sourceX: 0` and the image's width; a panel area at `y: 128` shifts `sourceY` by 128 and sets `sourceX` and `width` to the area's.
+
+## 2. Page script (`src/full-page/page.ts`)
+
+- [ ] 2.1 In `preparePage`, keep the page when `scrollHeight` exceeds `innerHeight`; otherwise pick the scrollable element (`overflow-y` `auto`, `scroll` or `overlay`, `scrollHeight > clientHeight`) with the largest visible area, save its `scrollTop`, `scroll-behavior` and `scrollbar-width`, set them to `auto` and `none`, scroll it to the top, and return `{ pageHeight, viewport, area }` with the panel's content height and content-box area clipped to the window. For the page, `area` is the whole window. Verify: `npx vitest run src/full-page/page.test.ts` (jsdom, sizes and rectangles stubbed per element).
+  - tdd: yes — jsdom with stubbed sizes shows which element is picked and the styles and scroll set.
+  - Accept: a page taller than the window returns the window area and touches no panel; a fitting page with a 200-wide sidebar and a 600-wide list, both scrolling, picks the list and returns its content height and area; a fitting page with no scrolling panel returns the window area.
+- [ ] 2.2 Make `scrollPage(y, hideFixed)` set `scrollTop` on the chosen panel when there is one and return its real `scrollTop`; make `restorePage` put back the panel's `scrollTop` and styles. Verify: same test file.
+  - tdd: yes — the panel's `scrollTop` and styles are readable in jsdom.
+  - Accept: `scrollPage(500, false)` on a panel page sets the panel's `scrollTop` to 500 and leaves the window where it is; `restorePage` brings back the panel's `scrollTop`, `scroll-behavior` and `scrollbar-width`; the page case behaves as before.
+
+## 3. Chrome adapter (`src/chrome/`)
+
+- [ ] 3.1 Change `createStitcher` in `src/chrome/stitch.ts` to decode `createImageBitmap(blob, sourceX, sourceY, width, rows)` from the slice.
+  - tdd: no — `createImageBitmap` and `OffscreenCanvas` are not in jsdom; checked by hand in 5.1.
+- [ ] 3.2 In `captureEntirePage` (`src/chrome/full-page.ts`), compute `deviceArea` from the first capture, size the canvas from the area's device width, step the offsets by the area's height, and pass the area to `stitchSlice`. Verify: `npx vitest run src/chrome/full-page.test.ts` with `./stitch` mocked.
+  - tdd: yes — the fake records the stitcher's size and slices.
+  - Accept: a panel 600 wide and 536 tall at `x: 250, y: 64` with 1608 rows of content, at scale 2, creates a 1200×3216 stitcher and slices with `sourceX: 500` and `sourceY` from 128; the existing page tests keep their sizes and slices.
+
+## 4. Docs
+
+- [ ] 4.1 Update `README.md`: Entire page now handles pages that scroll an inner panel (the largest one, its content only), panels inside frames are not supported, and the status line. Verify: read the rendered README.
+  - tdd: no — documentation.
+
+## 5. Integration check
+
+- [ ] 5.1 Manual pass on a loaded build against every scenario in `specs/full-page-capture/spec.md`, on Linux, at page zoom 100% and 200%: Nextcloud Files with a long folder, Gmail's inbox, a page that scrolls itself (github.com) unchanged, a panel scrolled halfway before the capture, a tab switch mid-capture. Check the PNG for gaps, repeated rows, a scrollbar, and the header or sidebar showing.
+  - tdd: no — manual integration in a real Chrome.
+- [ ] 5.2 Confirm no network use and no host permission: DevTools Network on the worker and the page during a capture; `chrome://extensions` shows no site access request.
+  - tdd: no — observed in DevTools and Chrome's extension page.
+- [ ] 5.3 `npm run typecheck`, `npm test` and `npm run build` pass; `ci` is green on the pull request.
+  - tdd: no — the CI run is the check.
+
+## Workflow follow-up
+
+- Open the pull request, verify `ci` green on its head, archive the change, verify the apply, merge on explicit request.
