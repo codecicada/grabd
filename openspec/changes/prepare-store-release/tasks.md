@@ -72,8 +72,9 @@
 
 ## 5. Integration check
 
-- [ ] 5.1 Load the unzipped `grabd-0.1.0.zip` in Chrome: each mode saves a PNG, the 128px icon renders on `chrome://extensions`, and no request leaves during a capture.
+- [x] 5.1 Load the unzipped `grabd-0.1.0.zip` in Chrome: each mode saves a PNG, the 128px icon renders on `chrome://extensions`, and no request leaves during a capture.
   - tdd: no — manual integration in a real Chrome.
+  - result: the operator loaded `/tmp/grabd-0.1.0`, unzipped from a `grabd-0.1.0.zip` whose sha256 matched the fresh-clone build (`1986986d…`), and reported every check ok on 2026-12-19.
 - [x] 5.2 Confirm `dist/manifest.json` lists only `activeTab`, `downloads` and `scripting`, and no host permissions. Verify: `node -e` prints them.
   - tdd: no — observed on the built manifest.
   - result: `node -e` on `dist/manifest.json` prints `[ 'activeTab', 'downloads', 'scripting' ]` and no `host_permissions`.
