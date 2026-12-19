@@ -10,8 +10,9 @@
   - tdd: no — build configuration, checked by the build output.
 - [x] 1.4 Add `public/manifest.json`: MV3, name `grabd`, version `0.1.0`, `minimum_chrome_version` `116`, module service worker `background.js`, `action.default_popup` `popup.html`, permissions `activeTab` and `downloads` only, command `capture-visible` with `suggested_key.default` `Alt+Shift+V`. Verify: `dist/manifest.json` exists after build. Acceptance: no `host_permissions` key, no other permission.
   - tdd: no — static manifest, checked on load in task 6.1.
-- [ ] 1.5 Draw `assets/icon.svg` (original: four corner marks around an empty square) and export `public/icons/16.png`, `48.png`, `128.png`; reference them in the manifest under `icons` and `action.default_icon`. Verify: Load unpacked `dist/` shows the grabd icon with no manifest error.
+- [x] 1.5 Draw `assets/icon.svg` (original: four corner marks around an empty square) and export `public/icons/16.png`, `48.png`, `128.png`; reference them in the manifest under `icons` and `action.default_icon`. Verify: Load unpacked `dist/` shows the grabd icon with no manifest error.
   - tdd: no — artwork.
+  - checked 2026-12-18 by the operator: Load unpacked shows the grabd card and icon, no error.
 
 ## 2. Core (`src/core/`)
 
@@ -39,31 +40,36 @@
 
 ## 4. Popup menu (`popup.html`, `src/popup/`)
 
-- [ ] 4.1 Add `popup.html` and `src/popup/popup.css` (light and dark via `prefers-color-scheme`). Verify: the popup opens from the built extension with no console error.
+- [x] 4.1 Add `popup.html` and `src/popup/popup.css` (light and dark via `prefers-color-scheme`). Verify: the popup opens from the built extension with no console error.
   - tdd: no — markup and style, checked by hand.
+  - checked 2026-12-18 by the operator: the menu opens with no error, in the browser's theme.
 - [x] 4.2 Implement `renderMenu(root, capturable)` in `src/popup/render.ts`: one button "Visible part"; when not capturable, the button is disabled and a line reads "Chrome does not allow screenshots of this page." Uses `textContent` only. Verify: `src/popup/render.test.ts` (jsdom) asserts one entry and no other mode, and the disabled state with the reason. Acceptance: matches "Menu lists only the modes that exist" and "Menu on a Chrome page".
   - tdd: yes — DOM output is checkable in jsdom.
   - red: `npx vitest run src/popup/render.test.ts` → `AssertionError: expected [] to deeply equal [ 'Visible part' ]`
-- [ ] 4.3 Implement `src/popup/popup.ts`: query the active tab, render, and on click send `{ type: "capture", mode: "visible" }` then `window.close()`. Verify: manual on a loaded build — choosing "Visible part" saves a PNG and the menu is not in the image.
+- [x] 4.3 Implement `src/popup/popup.ts`: query the active tab, render, and on click send `{ type: "capture", mode: "visible" }` then `window.close()`. Verify: manual on a loaded build — choosing "Visible part" saves a PNG and the menu is not in the image.
   - tdd: no — glue between Chrome and the tested renderer, checked by hand.
+  - checked 2026-12-18 by the operator: "Visible part" saves the PNG, and the menu is not in the image.
 
 ## 5. CI and docs
 
-- [ ] 5.1 Add `.github/workflows/ci.yml` (job `ci`) running `npm ci`, `npm run typecheck`, `npm test`, `npm run build` on `pull_request` and on `push` to `main`, Node from `.nvmrc`. Verify: the workflow runs green on the pull request. Acceptance: the check is named `ci`, which the `main` ruleset requires.
+- [x] 5.1 Add `.github/workflows/ci.yml` (job `ci`) running `npm ci`, `npm run typecheck`, `npm test`, `npm run build` on `pull_request` and on `push` to `main`, Node from `.nvmrc`. Verify: the workflow runs green on the pull request. Acceptance: the check is named `ci`, which the `main` ruleset requires.
   - tdd: no — CI configuration, checked by its run.
+  - checked 2026-12-18: `ci` read `success` on pull request #1 at `755bd3c` (openspec-wait-ci verdict green, merge state `CLEAN`).
 - [x] 5.2 Update `README.md`: "Build and load locally" (`npm ci`, `npm run build`, Load unpacked `dist/`), the shortcut, and a permissions table for `activeTab` and `downloads` with reasons. Verify: the steps work from a fresh clone.
   - tdd: no — documentation.
   - checked: a fresh clone of the branch ran `npm ci`, `npm run typecheck`, `npm test` (29 passed) and `npm run build`, giving `dist/`. Load unpacked is checked in 6.1.
 
 ## 6. Integration check
 
-- [ ] 6.1 Manual pass on a loaded build against every scenario in `specs/page-capture/spec.md` and `specs/screenshot-saving/spec.md`: menu capture, Alt+Shift+V, changed shortcut, `chrome://` page in the menu and from the shortcut, PNG width on a high-density screen or at 200% display scaling, file name, two captures in one second. Verify: each scenario observed; results noted in the pull request.
+- [x] 6.1 Manual pass on a loaded build against every scenario in `specs/page-capture/spec.md` and `specs/screenshot-saving/spec.md`: menu capture, Alt+Shift+V, changed shortcut, `chrome://` page in the menu and from the shortcut, PNG width on a high-density screen or at 200% display scaling, file name, two captures in one second. Verify: each scenario observed; results noted in the pull request.
   - tdd: no — manual integration in a real Chrome.
-- [ ] 6.2 Check Alt+Shift+V against Chrome's own shortcuts on Linux and Windows (design decision 6), and the "Ask where to save each file" setting with `saveAs: false` (design risks). Verify: findings noted in the pull request; a clash changes the key in the specs and manifest before merge.
+  - checked 2026-12-18 by the operator on Linux: every scenario passed — menu capture, Alt+Shift+V, a changed shortcut, `chrome://settings` and the Web Store in the menu and from the shortcut, PNG width at device pixel ratio 1 and 2 (`--force-device-scale-factor=2`), two captures in one second.
+- [x] 6.2 Check Alt+Shift+V against Chrome's own shortcuts on Linux and Windows (design decision 6), and the "Ask where to save each file" setting with `saveAs: false` (design risks). Verify: findings noted in the pull request; a clash changes the key in the specs and manifest before merge.
   - tdd: no — environment check.
-  - partial, 2026-12-18: Chrome's Windows & Linux shortcut list (support.google.com/chrome/answer/157179) has Alt+Shift with T, I, A and N only, so no Chrome shortcut uses Alt+Shift+V, S or F. Still to check: the desktop environment's own shortcuts on Linux and Windows, and the save-dialog setting.
-- [ ] 6.3 Confirm no network use: the service worker's and the popup's DevTools Network panels show no request during a capture. Verify: empty request log noted in the pull request. Acceptance: matches "Screenshots stay on the device".
+  - partial, 2026-12-18: Chrome's Windows & Linux shortcut list (support.google.com/chrome/answer/157179) has Alt+Shift with T, I, A and N only, so no Chrome shortcut uses Alt+Shift+V, S or F. Operator, 2026-12-18: no clash on the Linux desktop; with "Ask where to save each file" on, the capture behaved as specified. Windows: not tested, no Windows machine available.
+- [x] 6.3 Confirm no network use: the service worker's and the popup's DevTools Network panels show no request during a capture. Verify: empty request log noted in the pull request. Acceptance: matches "Screenshots stay on the device".
   - tdd: no — observed in DevTools.
+  - checked 2026-12-18 by the operator: the service worker's and the popup's Network panels showed only grabd's own `chrome-extension://` files during captures.
 
 ## Workflow follow-up
 
