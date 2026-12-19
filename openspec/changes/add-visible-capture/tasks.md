@@ -2,13 +2,13 @@
 
 ## 1. Scaffold
 
-- [ ] 1.1 Add `.nvmrc` (Node 24) and `package.json` (`private`, `license: MIT`, `type: module`) with scripts `dev`, `build`, `typecheck`, `test`; devDependencies `typescript`, `vite`, `vitest`, `@types/chrome`, `@types/node`, `jsdom` at parkd's versions. Verify: `npm install` succeeds and writes `package-lock.json`. Acceptance: no runtime `dependencies` key.
+- [x] 1.1 Add `.nvmrc` (Node 24) and `package.json` (`private`, `license: MIT`, `type: module`) with scripts `dev`, `build`, `typecheck`, `test`; devDependencies `typescript`, `vite`, `vitest`, `@types/chrome`, `@types/node`, `jsdom` at parkd's versions. Verify: `npm install` succeeds and writes `package-lock.json`. Acceptance: no runtime `dependencies` key.
   - tdd: no — configuration, no behaviour to test.
-- [ ] 1.2 Add `tsconfig.json` (`strict`, `noUncheckedIndexedAccess`, bundler resolution, `types: ["chrome", "vite/client"]`, includes `src` and `test`) and `tsconfig.node.json` for `vite.config.ts`. Verify: `npm run typecheck` exits 0 with a placeholder `src/background.ts`.
+- [x] 1.2 Add `tsconfig.json` (`strict`, `noUncheckedIndexedAccess`, bundler resolution, `types: ["chrome", "vite/client"]`, includes `src` and `test`) and `tsconfig.node.json` for `vite.config.ts`. Verify: `npm run typecheck` exits 0 with a placeholder `src/background.ts`.
   - tdd: no — configuration.
-- [ ] 1.3 Add `vite.config.ts` with inputs `popup.html` and `src/background.ts`, `background.js` at the `dist/` root, no modulepreload polyfill, Vitest including `src/**/*.test.ts` and `test/**/*.test.ts`. Verify: `npm run build` emits `dist/background.js` and `dist/popup.html`.
+- [x] 1.3 Add `vite.config.ts` with inputs `popup.html` and `src/background.ts`, `background.js` at the `dist/` root, no modulepreload polyfill, Vitest including `src/**/*.test.ts` and `test/**/*.test.ts`. Verify: `npm run build` emits `dist/background.js` and `dist/popup.html`.
   - tdd: no — build configuration, checked by the build output.
-- [ ] 1.4 Add `public/manifest.json`: MV3, name `grabd`, version `0.1.0`, `minimum_chrome_version` `116`, module service worker `background.js`, `action.default_popup` `popup.html`, permissions `activeTab` and `downloads` only, command `capture-visible` with `suggested_key.default` `Alt+Shift+V`. Verify: `dist/manifest.json` exists after build. Acceptance: no `host_permissions` key, no other permission.
+- [x] 1.4 Add `public/manifest.json`: MV3, name `grabd`, version `0.1.0`, `minimum_chrome_version` `116`, module service worker `background.js`, `action.default_popup` `popup.html`, permissions `activeTab` and `downloads` only, command `capture-visible` with `suggested_key.default` `Alt+Shift+V`. Verify: `dist/manifest.json` exists after build. Acceptance: no `host_permissions` key, no other permission.
   - tdd: no — static manifest, checked on load in task 6.1.
 - [ ] 1.5 Draw `assets/icon.svg` (original: four corner marks around an empty square) and export `public/icons/16.png`, `48.png`, `128.png`; reference them in the manifest under `icons` and `action.default_icon`. Verify: Load unpacked `dist/` shows the grabd icon with no manifest error.
   - tdd: no — artwork.
