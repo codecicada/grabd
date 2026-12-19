@@ -2,15 +2,18 @@
 
 ## 1. Core (`src/core/`)
 
-- [ ] 1.1 Implement `selectionRect(start, end, viewport)` in `src/core/selection.ts`: normalise any drag direction, clamp to `0..viewport.width` and `0..viewport.height`, return `null` when width or height is under 4 CSS pixels. Verify: `npx vitest run src/core/selection.test.ts`.
+- [x] 1.1 Implement `selectionRect(start, end, viewport)` in `src/core/selection.ts`: normalise any drag direction, clamp to `0..viewport.width` and `0..viewport.height`, return `null` when width or height is under 4 CSS pixels. Verify: `npx vitest run src/core/selection.test.ts`.
   - tdd: yes — pure function with exact expected rectangles.
   - Accept: down-right and up-left drags give the same rectangle; a drag past an edge stops at it; a 3-pixel drag and a click give `null`.
-- [ ] 1.2 Implement `cropBox(rect, viewport, image)` in `src/core/selection.ts`: scale by `image.width / viewport.width`, round to whole pixels, clamp to the image. Verify: same test file.
+  - red: `npx vitest run src/core/selection.test.ts` → `AssertionError: expected { x: +0, y: +0, width: +0, height: +0 } to deeply equal { Object (x, y, ...) }`
+- [x] 1.2 Implement `cropBox(rect, viewport, image)` in `src/core/selection.ts`: scale by `image.width / viewport.width`, round to whole pixels, clamp to the image. Verify: same test file.
   - tdd: yes — pure arithmetic.
   - Accept: a 100×50 rectangle on an 800-wide viewport and a 1600-wide image gives 200×100; a box at the right edge never exceeds the image.
-- [ ] 1.3 Implement `dataUrlToBytes(dataUrl)` and `bytesToDataUrl(bytes, type)` in `src/core/data-url.ts`, base64 by hand with `atob`/`btoa` in chunks, no `fetch`. Verify: `npx vitest run src/core/data-url.test.ts`.
+  - red: `npx vitest run src/core/selection.test.ts` → `AssertionError: expected { x: +0, y: +0, width: +0, height: +0 } to deeply equal { x: 20, y: 40, width: 200, …(1) }`
+- [x] 1.3 Implement `dataUrlToBytes(dataUrl)` and `bytesToDataUrl(bytes, type)` in `src/core/data-url.ts`, base64 by hand with `atob`/`btoa` in chunks, no `fetch`. Verify: `npx vitest run src/core/data-url.test.ts`.
   - tdd: yes — round trip on known bytes.
   - Accept: bytes survive a round trip; a 1 MB buffer encodes without a stack overflow.
+  - red: `npx vitest run src/core/data-url.test.ts` → `AssertionError: expected '' to be 'data:image/png;base64,iVBORw==' // Object.is equality`
 
 ## 2. Chrome adapter (`src/chrome/`, `test/`)
 
