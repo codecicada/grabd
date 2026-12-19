@@ -51,8 +51,9 @@
 
 - [ ] 5.1 Add `.github/workflows/ci.yml` (job `ci`) running `npm ci`, `npm run typecheck`, `npm test`, `npm run build` on `pull_request` and on `push` to `main`, Node from `.nvmrc`. Verify: the workflow runs green on the pull request. Acceptance: the check is named `ci`, which the `main` ruleset requires.
   - tdd: no — CI configuration, checked by its run.
-- [ ] 5.2 Update `README.md`: "Build and load locally" (`npm ci`, `npm run build`, Load unpacked `dist/`), the shortcut, and a permissions table for `activeTab` and `downloads` with reasons. Verify: the steps work from a fresh clone.
+- [x] 5.2 Update `README.md`: "Build and load locally" (`npm ci`, `npm run build`, Load unpacked `dist/`), the shortcut, and a permissions table for `activeTab` and `downloads` with reasons. Verify: the steps work from a fresh clone.
   - tdd: no — documentation.
+  - checked: a fresh clone of the branch ran `npm ci`, `npm run typecheck`, `npm test` (29 passed) and `npm run build`, giving `dist/`. Load unpacked is checked in 6.1.
 
 ## 6. Integration check
 
@@ -60,6 +61,7 @@
   - tdd: no — manual integration in a real Chrome.
 - [ ] 6.2 Check Alt+Shift+V against Chrome's own shortcuts on Linux and Windows (design decision 6), and the "Ask where to save each file" setting with `saveAs: false` (design risks). Verify: findings noted in the pull request; a clash changes the key in the specs and manifest before merge.
   - tdd: no — environment check.
+  - partial, 2026-12-18: Chrome's Windows & Linux shortcut list (support.google.com/chrome/answer/157179) has Alt+Shift with T, I, A and N only, so no Chrome shortcut uses Alt+Shift+V, S or F. Still to check: the desktop environment's own shortcuts on Linux and Windows, and the save-dialog setting.
 - [ ] 6.3 Confirm no network use: the service worker's and the popup's DevTools Network panels show no request during a capture. Verify: empty request log noted in the pull request. Acceptance: matches "Screenshots stay on the device".
   - tdd: no — observed in DevTools.
 
