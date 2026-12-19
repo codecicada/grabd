@@ -17,18 +17,22 @@
 
 ## 2. Chrome adapter (`src/chrome/`, `test/`)
 
-- [ ] 2.1 Refactor `src/chrome/capture.ts`: extract `savePng(dataUrl, url, now)` from `captureVisible`, which calls it. Verify: `npx vitest run src/chrome/capture.test.ts` passes unchanged.
+- [x] 2.1 Refactor `src/chrome/capture.ts`: extract `savePng(dataUrl, url, now)` from `captureVisible`, which calls it. Verify: `npx vitest run src/chrome/capture.test.ts` passes unchanged.
   - tdd: no — refactor under the existing tests; the selection path reuses it instead of copying the download call.
-- [ ] 2.2 Extend `test/fake-chrome.ts`: `scripting.executeScript` (recorded; rejects after `refuseInjection()`), `runtime.id`, and `sendMessage(message, sender?)` passing a sender to listeners. Verify: `npx vitest run test/fake-chrome.test.ts`.
+  - checked: `npx vitest run src/chrome/capture.test.ts` passes unchanged after the extract.
+- [x] 2.2 Extend `test/fake-chrome.ts`: `scripting.executeScript` (recorded; rejects after `refuseInjection()`), `runtime.id`, and `sendMessage(message, sender?)` passing a sender to listeners. Verify: `npx vitest run test/fake-chrome.test.ts`.
   - tdd: no — test support code, checked by its smoke test.
-- [ ] 2.3 Implement `startSelection(tab)` in `src/chrome/selection.ts`: `"refused"` when `isCapturable` is false or `executeScript` throws; otherwise inject `selectArea` into `tab.id` and return `"started"`. Verify: `npx vitest run src/chrome/selection.test.ts`.
+- [x] 2.3 Implement `startSelection(tab)` in `src/chrome/selection.ts`: `"refused"` when `isCapturable` is false or `executeScript` throws; otherwise inject `selectArea` into `tab.id` and return `"started"`. Verify: `npx vitest run src/chrome/selection.test.ts`.
   - tdd: yes — fake records the injection or the refusal.
   - Accept: an ordinary page records one injection; a `chrome://` page and a refused injection record none and return `"refused"`.
+  - red: `npx vitest run src/chrome/selection.test.ts` → `AssertionError: expected [] to deeply equal [ { tabId: 1, …(1) } ]`
 - [ ] 2.4 Implement `src/chrome/crop.ts`: `cropPng(dataUrl, box)` with `createImageBitmap` and `OffscreenCanvas`, returning a PNG data URL.
   - tdd: no — `createImageBitmap` and `OffscreenCanvas` are not in jsdom; checked by hand in 5.1.
-- [ ] 2.5 Implement `finishSelection(points, tab, now)` in `src/chrome/selection.ts`: `selectionRect`, `null` saves nothing; else `captureVisibleTab`, `cropBox`, `cropPng`, `savePng`. Verify: same test file, with `cropPng` mocked through `vi.mock`.
+- [x] 2.5 Implement `finishSelection(points, tab, now)` in `src/chrome/selection.ts`: `selectionRect`, `null` saves nothing; else `captureVisibleTab`, `cropBox`, `cropPng`, `savePng`. Verify: same test file, with `cropPng` mocked through `vi.mock`.
   - tdd: yes — fake records capture and download.
   - Accept: a 100×50 selection on an 800-wide viewport crops `{x,y,200,100}` from the fake capture and saves `grabd-<site>-…png`; a 2-pixel drag captures and saves nothing; a refused capture returns `"refused"`.
+  - red: `npx vitest run src/chrome/selection.test.ts` → `AssertionError: expected 'cancelled' to be 'saved' // Object.is equality`
+  - added: `pngSize(dataUrl)` in `src/core/png.ts` reads the capture's size from its IHDR chunk, for `cropBox`; tdd yes, red: `npx vitest run src/core/png.test.ts` → `AssertionError: expected { width: +0, height: +0 } to deeply equal { width: 1600, height: 1200 }`. The fake's `captureSize` returns a real PNG header (`test/png-header.ts`).
 
 ## 3. Overlay (`src/selection/`)
 
