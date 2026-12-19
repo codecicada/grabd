@@ -1,0 +1,95 @@
+# Chrome Web Store listing
+
+Text for each field of the store dashboard. Keep it in step with the README and
+`public/manifest.json`; change it here first, then paste.
+
+## Store listing tab
+
+**Name**
+
+grabd
+
+**Short description** (from `manifest.json`, at most 132 characters)
+
+Grab what you see.
+
+**Detailed description**
+
+```text
+grabd takes a screenshot of the tab you are on and saves it as a PNG in your Downloads folder. Nothing more.
+
+Click the grabd button and pick a mode, or press its shortcut:
+• Visible part (Alt+Shift+V): what the window shows.
+• Selection (Alt+Shift+S): drag a rectangle over the page; it saves when you let go. Escape, right-click or a plain click cancels.
+• Entire page (Alt+Shift+F): the page scrolls by itself and is saved whole. Bars that stay in place appear once, and the page goes back to where you were.
+
+Entire page also handles web apps that scroll a panel inside the page, like mail and file managers, and pages taller than one image may be, which it saves as numbered parts.
+
+Files are named after the site and the time, like grabd-example.com-2026-12-19-214005.png. No dialog, no editor.
+
+grabd stays small on purpose:
+• No account, no sync, no analytics, no ads.
+• No network requests. Your screenshots never leave your computer.
+• No access to any site until you click grabd there.
+
+grabd is open source under the MIT license: https://github.com/codecicada/grabd
+```
+
+**Category**
+
+Productivity → Tools
+
+**Language**
+
+English
+
+**Graphics**
+
+- Store icon: `public/icons/128.png`
+- Screenshots (1280×800): `store/screenshots/menu.png`, `store/screenshots/selection.png`
+- Small promo tile (440×280): `store/promo-small.png`
+
+**Homepage URL**
+
+https://github.com/codecicada/grabd
+
+**Support URL**
+
+https://github.com/codecicada/grabd/issues
+
+## Privacy practices tab
+
+**Single purpose**
+
+grabd saves a screenshot of the current tab, its visible part, a selected area or the entire page, as a PNG in the user's Downloads folder.
+
+**Permission justification**
+
+| Permission | Justification |
+|---|---|
+| `activeTab` | Captures the tab the user clicked grabd on or pressed a shortcut in, and reads its address for the file name. Granted for that tab only, after the user's action. |
+| `downloads` | Saves the PNG to the user's Downloads folder, under a name made of the site and the time. |
+| `scripting` | After the user picks Selection or Entire page, injects grabd's own script into that tab to draw the selection rectangle, or to scroll the page screen by screen and put it back. No host permissions: it runs only on the tab `activeTab` grants. |
+
+**Remote code**
+
+No, I am not using remote code. All JavaScript ships in the package.
+
+**Data usage**
+
+grabd handles the image of the page the user captures and that page's address, on the
+device only: the image goes to a file in Downloads and the address into its name. Nothing
+is stored by the extension and nothing is sent off the device. The form asks which data
+types are collected; declaring **Website content** is the cautious answer, since grabd
+makes an image of the page, even though nothing leaves the browser. Leave every other
+type unchecked.
+
+Certify all three statements:
+
+- I do not sell or transfer user data to third parties, outside of the approved use cases.
+- I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
+- I do not use or transfer user data to determine creditworthiness or for lending purposes.
+
+**Privacy policy URL**
+
+https://github.com/codecicada/grabd/blob/main/PRIVACY.md

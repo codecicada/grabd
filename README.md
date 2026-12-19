@@ -55,7 +55,7 @@ your computer.
 | `scripting` | Draw the selection rectangle, or scroll the page for the entire page, on the tab you chose. It runs only after you pick a mode or press its shortcut. |
 
 No host permissions. grabd never reads a page you did not ask it to capture, and never
-makes a network request.
+makes a network request. The [privacy policy](PRIVACY.md) says the same, in full.
 
 ## Status
 
@@ -76,6 +76,7 @@ Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpack
 pick the `dist/` folder. After a rebuild, click the reload icon on the grabd card.
 
 To check your work: `npm test` and `npm run typecheck`.
+`npm run package` builds and writes `grabd-<version>.zip`, the file the Chrome Web Store takes.
 
 ## License
 
