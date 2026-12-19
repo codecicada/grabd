@@ -44,16 +44,21 @@
 
 ## 4. Wiring, menu, manifest, docs
 
-- [ ] 4.1 Wire `src/background.ts`: `CaptureRequest.mode` is `"visible" | "selection"`; `selection` and the `capture-selection` command call `startSelection`; a `{ type: "selection" }` message from this extension's tab calls `finishSelection`; `"refused"` sets the badge on every path. Verify: `npx vitest run src/background.test.ts`.
+- [x] 4.1 Wire `src/background.ts`: `CaptureRequest.mode` is `"visible" | "selection"`; `selection` and the `capture-selection` command call `startSelection`; a `{ type: "selection" }` message from this extension's tab calls `finishSelection`; `"refused"` sets the badge on every path. Verify: `npx vitest run src/background.test.ts`.
   - tdd: yes — fake chrome drives messages and commands.
   - Accept: menu message and command inject on an ordinary page; both badge on a `chrome://` page; a selection message with `sender.id` of another extension or no `sender.tab` is ignored.
-- [ ] 4.2 Add "Selection" after "Visible part" in `src/popup/render.ts`; both disabled on blocked pages. Verify: `npx vitest run src/popup/render.test.ts`.
+  - red: `npx vitest run src/background.test.ts` → `AssertionError: expected [] to have a length of 1 but got +0` (5 of the 7 new tests failed before the wiring)
+  - note: `Mode` moved to `src/core/mode.ts`, shared by the worker and the menu, so the popup never imports the worker.
+- [x] 4.2 Add "Selection" after "Visible part" in `src/popup/render.ts`; both disabled on blocked pages. Verify: `npx vitest run src/popup/render.test.ts`.
   - tdd: yes — DOM output is checkable in jsdom.
   - Accept: labels are `["Visible part", "Selection"]`; on a blocked page both are disabled.
-- [ ] 4.3 Update `public/manifest.json`: permission `scripting`; command `capture-selection`, suggested `Alt+Shift+S`, "Capture a selection". Verify: `npm run build`, then `dist/manifest.json` has both and still no `host_permissions`.
+  - red: `npx vitest run src/popup/render.test.ts` → `AssertionError: expected [ 'Visible part' ] to deeply equal [ 'Visible part', 'Selection' ]`
+- [x] 4.3 Update `public/manifest.json`: permission `scripting`; command `capture-selection`, suggested `Alt+Shift+S`, "Capture a selection". Verify: `npm run build`, then `dist/manifest.json` has both and still no `host_permissions`.
   - tdd: no — static manifest, checked on load in 5.1.
-- [ ] 4.4 Update `README.md`: Selection in the modes list and the shortcut table, `scripting` in the permissions table, only entire page "coming next". Verify: read the rendered file.
+  - checked: `npm run build`; `dist/manifest.json` has permissions `activeTab`, `downloads`, `scripting`, commands `capture-visible` and `capture-selection`, no `host_permissions`. The built `selectArea` was also run alone from its serialised source in jsdom: it drew the overlay, removed it on release and sent the message, so it references nothing outside its body.
+- [x] 4.4 Update `README.md`: Selection in the modes list and the shortcut table, `scripting` in the permissions table, only entire page "coming next". Verify: read the rendered file.
   - tdd: no — documentation.
+  - checked: modes list, shortcut table, cancel line, `scripting` row and status read correctly.
 
 ## 5. Integration check
 

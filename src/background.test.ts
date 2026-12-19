@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { installFakeChrome, type FakeChrome } from "../test/fake-chrome";
+import { FAKE_EXTENSION_ID, installFakeChrome, type FakeChrome } from "../test/fake-chrome";
+
+vi.mock("./chrome/crop", () => ({ cropPng: async () => "data:image/png;base64,CROPPED" }));
 
 let fake: FakeChrome;
 beforeEach(async () => {
@@ -43,5 +45,71 @@ describe("background", () => {
     await fake.pressCommand("capture-visible");
     await vi.waitFor(() => expect(fake.badge.text).toBe("!"));
     expect(fake.downloads).toEqual([]);
+  });
+
+  describe("selection", () => {
+    const selection = {
+      type: "selection",
+      start: { x: 10, y: 20 },
+      end: { x: 110, y: 70 },
+      viewport: { width: 800, height: 600 },
+    };
+
+    it("draws the overlay when the menu asks for a selection", async () => {
+      const tab = fake.addTab({ url: "https://example.com/", active: true });
+      await fake.sendMessage({ type: "capture", mode: "selection" });
+      await vi.waitFor(() => expect(fake.injections).toHaveLength(1));
+      expect(fake.injections[0]?.tabId).toBe(tab.id);
+    });
+
+    it("draws the overlay on the capture-selection shortcut", async () => {
+      fake.addTab({ url: "https://example.com/", active: true });
+      await fake.pressCommand("capture-selection");
+      await vi.waitFor(() => expect(fake.injections).toHaveLength(1));
+    });
+
+    it("shows the ! badge on a blocked page, from the menu and the shortcut", async () => {
+      fake.addTab({ url: "chrome://settings/", active: true });
+      await fake.pressCommand("capture-selection");
+      await vi.waitFor(() => expect(fake.badge.text).toBe("!"));
+      fake.badge.text = "";
+      await fake.sendMessage({ type: "capture", mode: "selection" });
+      await vi.waitFor(() => expect(fake.badge.text).toBe("!"));
+      expect(fake.injections).toEqual([]);
+    });
+
+    it("shows the ! badge when Chrome refuses the overlay", async () => {
+      fake.refuseInjection();
+      fake.addTab({ url: "https://example.com/doc.pdf", active: true });
+      await fake.pressCommand("capture-selection");
+      await vi.waitFor(() => expect(fake.badge.text).toBe("!"));
+    });
+
+    it("saves the area the overlay reports from its own tab", async () => {
+      fake.captureSize = { width: 800, height: 600 };
+      const tab = { id: 5, windowId: 1, url: "https://example.com/" };
+      await fake.sendMessage(selection, { id: FAKE_EXTENSION_ID, tab });
+      await vi.waitFor(() => expect(fake.downloads).toHaveLength(1));
+      expect(fake.downloads[0]?.url).toBe("data:image/png;base64,CROPPED");
+      expect(fake.downloads[0]?.filename).toMatch(/^grabd-example\.com-/);
+    });
+
+    it("ignores a selection from another extension or from no tab", async () => {
+      fake.captureSize = { width: 800, height: 600 };
+      const tab = { id: 5, windowId: 1, url: "https://example.com/" };
+      await fake.sendMessage(selection, { id: "someone-else", tab });
+      await fake.sendMessage(selection, { id: FAKE_EXTENSION_ID });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(fake.captures).toEqual([]);
+      expect(fake.downloads).toEqual([]);
+    });
+
+    it("saves nothing and shows no badge for a click", async () => {
+      const tab = { id: 5, windowId: 1, url: "https://example.com/" };
+      await fake.sendMessage({ ...selection, end: selection.start }, { id: FAKE_EXTENSION_ID, tab });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(fake.captures).toEqual([]);
+      expect(fake.badge.text).toBe("");
+    });
   });
 });
