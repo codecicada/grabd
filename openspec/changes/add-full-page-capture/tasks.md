@@ -25,9 +25,11 @@
 
 ## 2. Page script (`src/full-page/`)
 
-- [ ] 2.1 Implement `preparePage()`, `scrollPage(y, hideFixed)` and `restorePage()` in `src/full-page/page.ts`, each self-contained, sharing state on a `window` property: save scroll position and changed inline styles; `scroll-behavior: auto` and `scrollbar-width: none` on the root; hide `fixed` and `sticky` elements with `visibility: hidden !important` when asked; wait two animation frames after a scroll; return `{ pageHeight, viewport }` and the real `scrollY`; restore everything. Verify: `npx vitest run src/full-page/page.test.ts` (jsdom, `scrollTo` and `requestAnimationFrame` stubbed).
+- [x] 2.1 Implement `preparePage()`, `scrollPage(y, hideFixed)` and `restorePage()` in `src/full-page/page.ts`, each self-contained, sharing state on a `window` property: save scroll position and changed inline styles; `scroll-behavior: auto` and `scrollbar-width: none` on the root; hide `fixed` and `sticky` elements with `visibility: hidden !important` when asked; wait two animation frames after a scroll; return `{ pageHeight, viewport }` and the real `scrollY`; restore everything. Verify: `npx vitest run src/full-page/page.test.ts` (jsdom, `scrollTo` and `requestAnimationFrame` stubbed).
   - tdd: yes — jsdom shows the styles set and restored and the scroll calls made.
   - Accept: after `preparePage` the root has `scrollbar-width: none` and `scrollTo(0, 0)` was called; `scrollPage(500, true)` hides a fixed and a sticky element and returns `scrollY`; `scrollPage(0, false)` hides nothing; `restorePage` brings back the original inline styles, including an element's own `visibility`, and the original scroll position.
+  - red: `npx vitest run src/full-page/page.test.ts` → `AssertionError: expected { pageHeight: +0, viewport: { …(2) } } to deeply equal { Object (pageHeight, viewport) }`
+  - note: hidden elements are scanned on every screen after the first, not once, because some pages fix their header only after it scrolls away.
 
 ## 3. Chrome adapter (`src/chrome/`, `test/`)
 
