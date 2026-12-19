@@ -5,6 +5,7 @@ export type { Mode };
 const MODES: { mode: Mode; label: string }[] = [
   { mode: "visible", label: "Visible part" },
   { mode: "selection", label: "Selection" },
+  { mode: "entire", label: "Entire page" },
 ];
 
 /** Draws the menu of capture modes into `root`, replacing what was there. */

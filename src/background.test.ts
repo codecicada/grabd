@@ -3,10 +3,20 @@ import { FAKE_EXTENSION_ID, installFakeChrome, type FakeChrome } from "../test/f
 
 vi.mock("./chrome/crop", () => ({ cropPng: async () => "data:image/png;base64,CROPPED" }));
 
+const entire = vi.hoisted(() => ({ result: "saved" as string, tabs: [] as unknown[] }));
+vi.mock("./chrome/full-page", () => ({
+  captureEntirePage: async (tab: unknown) => {
+    entire.tabs.push(tab);
+    return entire.result;
+  },
+}));
+
 let fake: FakeChrome;
 beforeEach(async () => {
   vi.resetModules();
   fake = installFakeChrome();
+  entire.result = "saved";
+  entire.tabs = [];
   await import("./background");
 });
 
@@ -109,6 +119,42 @@ describe("background", () => {
       await fake.sendMessage({ ...selection, end: selection.start }, { id: FAKE_EXTENSION_ID, tab });
       await new Promise((resolve) => setTimeout(resolve, 10));
       expect(fake.captures).toEqual([]);
+      expect(fake.badge.text).toBe("");
+    });
+  });
+
+  describe("entire page", () => {
+    it("captures the entire page when the menu asks for it", async () => {
+      const tab = fake.addTab({ url: "https://example.com/", active: true });
+      await fake.sendMessage({ type: "capture", mode: "entire" });
+      await vi.waitFor(() => expect(entire.tabs).toHaveLength(1));
+      expect((entire.tabs[0] as { id: number }).id).toBe(tab.id);
+      expect(fake.badge.text).toBe("");
+    });
+
+    it("captures the entire page on the capture-entire-page shortcut", async () => {
+      fake.addTab({ url: "https://example.com/", active: true });
+      await fake.pressCommand("capture-entire-page");
+      await vi.waitFor(() => expect(entire.tabs).toHaveLength(1));
+    });
+
+    it("shows the ! badge when the capture is refused or cut at the limit", async () => {
+      fake.addTab({ url: "https://example.com/", active: true });
+      entire.result = "refused";
+      await fake.pressCommand("capture-entire-page");
+      await vi.waitFor(() => expect(fake.badge.text).toBe("!"));
+      fake.badge.text = "";
+      entire.result = "capped";
+      await fake.sendMessage({ type: "capture", mode: "entire" });
+      await vi.waitFor(() => expect(fake.badge.text).toBe("!"));
+    });
+
+    it("shows no badge when a capture is already running", async () => {
+      fake.addTab({ url: "https://example.com/", active: true });
+      entire.result = "busy";
+      await fake.pressCommand("capture-entire-page");
+      await vi.waitFor(() => expect(entire.tabs).toHaveLength(1));
+      await new Promise((resolve) => setTimeout(resolve, 10));
       expect(fake.badge.text).toBe("");
     });
   });
