@@ -5,6 +5,11 @@ Grab what you see.
 grabd is a Chrome extension that takes a screenshot of the page you are on and saves it as
 a PNG. Nothing more.
 
+## Install
+
+Get grabd from the
+[Chrome Web Store](https://chromewebstore.google.com/detail/grabd/enonfdbgcnhdhodgomkpicmgdocnhbah).
+
 ## What it does
 
 - **Visible part** — what you see in the window.
@@ -56,12 +61,6 @@ your computer.
 
 No host permissions. grabd never reads a page you did not ask it to capture, and never
 makes a network request. The [privacy policy](PRIVACY.md) says the same, in full.
-
-## Status
-
-In development: the three modes work, on pages that scroll an inner panel and on pages of any
-height. Next is the Chrome Web Store. Work is specified first with
-[OpenSpec](https://github.com/Fission-AI/OpenSpec) in [openspec/](openspec/).
 
 ## Build and load locally
 
