@@ -13,5 +13,6 @@
 
 ## 2. Checks
 
-- [ ] 2.1 `npm run typecheck` and `npm test` pass, and `ci` is green on the pull request.
+- [x] 2.1 `npm run typecheck` and `npm test` pass, and `ci` is green on the pull request.
   - tdd: no — the CI run is the check.
+  - result: locally, typecheck ok and 125 tests passed; `ci` green on `29b76f6` (pull request #8, run 50638039208), merge state `CLEAN`.
