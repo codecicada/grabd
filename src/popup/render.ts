@@ -1,11 +1,12 @@
 import type { Mode } from "../core/mode";
+import { text, type TextKey } from "./text";
 
 export type { Mode };
 
-const MODES: { mode: Mode; label: string }[] = [
-  { mode: "visible", label: "Visible part" },
-  { mode: "selection", label: "Selection" },
-  { mode: "entire", label: "Entire page" },
+const MODES: { mode: Mode; label: TextKey }[] = [
+  { mode: "visible", label: "modeVisible" },
+  { mode: "selection", label: "modeSelection" },
+  { mode: "entire", label: "modeEntire" },
 ];
 
 /** The "Copy instead of save" switch: its state, and how to change it. */
@@ -28,7 +29,7 @@ export function renderMenu(
   for (const { mode, label } of MODES) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = label;
+    button.textContent = text(label);
     button.disabled = !capturable;
     button.addEventListener("click", () => pick(mode));
     list.append(button);
@@ -37,7 +38,7 @@ export function renderMenu(
   if (!capturable) {
     const reason = document.createElement("p");
     reason.className = "reason";
-    reason.textContent = "Chrome does not allow screenshots of this page.";
+    reason.textContent = text("blocked");
     root.append(reason);
   }
   root.append(copySwitch(copy));
@@ -52,6 +53,6 @@ function copySwitch({ on, change }: CopySwitch): HTMLElement {
   box.addEventListener("change", async () => {
     box.checked = await change(box.checked);
   });
-  label.append(box, "Copy instead of save");
+  label.append(box, text("copySwitch"));
   return label;
 }

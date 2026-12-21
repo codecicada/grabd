@@ -14,6 +14,8 @@ Notable changes to grabd, newest first. The format follows
   PNGs still goes to Downloads.
 - Selection outlines the element under the pointer, and a click captures it.
 - While you drag in Selection, a label gives the size of the saved image in pixels.
+- In French: the menu, the shortcut names and the description follow Chrome's display
+  language, and stay in English for any other language.
 - While you drag in Selection, the arrow keys move the corner you drag by one pixel of the saved
   image, ten with Shift. Letting go still saves. The page under the selection no longer gets the
   arrow keys.

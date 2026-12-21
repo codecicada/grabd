@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { i18nIn } from "../../test/i18n";
 import { renderMenu } from "./render";
+
+beforeEach(() => {
+  vi.stubGlobal("chrome", { i18n: i18nIn("en") });
+});
 
 const COPY_OFF = { on: false, change: async () => false };
 
@@ -58,5 +63,28 @@ describe("renderMenu", () => {
     box?.click();
     expect(change.mock.calls).toEqual([[true]]);
     await vi.waitFor(() => expect(box?.checked).toBe(false));
+  });
+});
+
+describe("renderMenu in a French Chrome", () => {
+  beforeEach(() => {
+    vi.stubGlobal("chrome", { i18n: i18nIn("fr") });
+  });
+
+  it("names the modes and the copy switch in French", () => {
+    const root = document.createElement("div");
+    renderMenu(root, true, () => {}, COPY_OFF);
+    expect([...root.querySelectorAll("button")].map((b) => b.textContent)).toEqual([
+      "Partie visible",
+      "Sélection",
+      "Page entière",
+    ]);
+    expect(root.querySelector("label")?.textContent).toBe("Copier au lieu d'enregistrer");
+  });
+
+  it("says in French why a protected page cannot be captured", () => {
+    const root = document.createElement("div");
+    renderMenu(root, false, () => {}, COPY_OFF);
+    expect(root.querySelector(".reason")?.textContent).toBe("Chrome n'autorise pas les captures d'écran de cette page.");
   });
 });

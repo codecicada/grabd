@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { installFakeChrome, type FakeChrome } from "../../test/fake-chrome";
+import { i18nIn } from "../../test/i18n";
 
 let fake: FakeChrome;
 beforeEach(() => {
@@ -53,5 +54,15 @@ describe("copy switch", () => {
     await vi.waitFor(() => expect(fake.granted.size).toBe(0));
     await settle();
     expect(box.checked).toBe(false);
+  });
+});
+
+describe("menu language", () => {
+  it("is marked English in an English Chrome, and French in a French one", async () => {
+    await openMenu();
+    expect(document.documentElement.lang).toBe("en");
+    fake.api.i18n = i18nIn("fr") as typeof chrome.i18n;
+    await openMenu();
+    expect(document.documentElement.lang).toBe("fr");
   });
 });

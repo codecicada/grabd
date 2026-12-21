@@ -1,0 +1,42 @@
+{
+  "lang": {
+    "message": "en",
+    "description": "The language of these texts, as an HTML lang attribute."
+  },
+  "description": {
+    "message": "Grab what you see.",
+    "description": "The extension's description, in Chrome and on the Chrome Web Store."
+  },
+  "modeVisible": {
+    "message": "Visible part",
+    "description": "Menu: capture what the window shows."
+  },
+  "modeSelection": {
+    "message": "Selection",
+    "description": "Menu: capture an element or a rectangle the user picks."
+  },
+  "modeEntire": {
+    "message": "Entire page",
+    "description": "Menu: capture the whole page, scrolling it."
+  },
+  "copySwitch": {
+    "message": "Copy instead of save",
+    "description": "Menu: switch that sends captures to the clipboard instead of Downloads."
+  },
+  "blocked": {
+    "message": "Chrome does not allow screenshots of this page.",
+    "description": "Menu: shown on pages Chrome protects, such as its settings and the Web Store."
+  },
+  "commandVisible": {
+    "message": "Capture the visible part",
+    "description": "Keyboard shortcut name, on Chrome's page of extension shortcuts."
+  },
+  "commandSelection": {
+    "message": "Capture a selection",
+    "description": "Keyboard shortcut name, on Chrome's page of extension shortcuts."
+  },
+  "commandEntire": {
+    "message": "Capture the entire page",
+    "description": "Keyboard shortcut name, on Chrome's page of extension shortcuts."
+  }
+}

@@ -23,6 +23,9 @@ fewer lines.
 - **Inspired by, never copied.** Taking screenshots is common ground; another extension's
   code, UI, wording and assets are not. Do not copy them in.
 - **No secrets.** Never commit a key, a `.pem`, a `.env` file or a store credential.
+- **Every text in English and French.** A text the user sees goes in
+  `public/_locales/en/messages.json` and `public/_locales/fr/messages.json`, in the same
+  change; the tests fail when one language lacks it.
 
 ## Spec first
 

@@ -21,6 +21,9 @@ Screenshots go straight to your Downloads folder as
 `grabd-example.com-2026-12-18-183012.png`. Turn on **Copy instead of save** in the menu and
 they go to the clipboard instead, ready to paste.
 
+grabd speaks French when Chrome does, and English in any other language. There is no setting:
+it follows Chrome's own display language.
+
 ## Use it
 
 Click the grabd button and pick a mode, or press the mode's shortcut:

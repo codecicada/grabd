@@ -141,9 +141,10 @@ async function shot(clip?: { x: number; y: number; width: number; height: number
 
 const work = mkdtempSync(join(tmpdir(), "grabd-shots-work-"));
 try {
-  // The menu: popup.html, told the tab is an ordinary page, so every mode is on.
+  // The menu: popup.html, told the tab is an ordinary page, so every mode is on, in English.
+  const texts = readFileSync(join(root, "public", "_locales", "en", "messages.json"), "utf8");
   const stub = await page<{ identifier: string }>("Page.addScriptToEvaluateOnNewDocument", {
-    source: `window.chrome = { tabs: { query: async () => [{ url: "https://example.com/" }] }, runtime: { sendMessage: async () => {} }, permissions: { contains: async () => false } };`,
+    source: `const texts = ${texts}; window.chrome = { tabs: { query: async () => [{ url: "https://example.com/" }] }, runtime: { sendMessage: async () => {} }, permissions: { contains: async () => false }, i18n: { getMessage: (key) => texts[key]?.message ?? "" } };`,
   });
   await open(`${origin}/popup.html`);
   const box = await evaluate<{ width: number; height: number }>(

@@ -2,7 +2,8 @@
   "manifest_version": 3,
   "name": "grabd",
   "version": "0.1.0",
-  "description": "Grab what you see.",
+  "description": "__MSG_description__",
+  "default_locale": "en",
   "minimum_chrome_version": "157",
   "permissions": ["activeTab", "downloads", "scripting"],
   "optional_permissions": ["clipboardWrite"],
@@ -27,15 +28,15 @@
   "commands": {
     "capture-visible": {
       "suggested_key": { "default": "Alt+Shift+V" },
-      "description": "Capture the visible part"
+      "description": "__MSG_commandVisible__"
     },
     "capture-selection": {
       "suggested_key": { "default": "Alt+Shift+S" },
-      "description": "Capture a selection"
+      "description": "__MSG_commandSelection__"
     },
     "capture-entire-page": {
       "suggested_key": { "default": "Alt+Shift+F" },
-      "description": "Capture the entire page"
+      "description": "__MSG_commandEntire__"
     }
   }
 }
