@@ -1,5 +1,6 @@
 /**
- * Draws the selection overlay on the page and reports the drag to the worker.
+ * Draws the selection overlay on the page and reports the drag to the worker. A click is
+ * reported as a drag around the element it lands on.
  *
  * Injected with `chrome.scripting.executeScript({ func })`: Chrome serialises this function
  * on its own, so it must stay self-contained — no imports, no reference to anything outside
@@ -8,6 +9,8 @@
 export function selectArea(): void {
   const MARK = "data-grabd-selection";
   const DIM = "rgba(0, 0, 0, 0.4)";
+  /** A press that moves less than this both ways is a click. `MIN_SELECTION`, which cannot be imported. */
+  const MIN_DRAG = 4;
   if (document.querySelector(`[${MARK}]`) !== null) return;
 
   const host = document.createElement("div");
@@ -32,7 +35,15 @@ export function selectArea(): void {
   });
   shadow.append(box);
 
-  let start: { x: number; y: number } | null = null;
+  type Point = { x: number; y: number };
+  type Box = { left: number; top: number; right: number; bottom: number };
+
+  /** Where the left button went down, while it is down. */
+  let start: Point | null = null;
+  /** Whether the pointer has moved far enough from `start` to draw a rectangle. */
+  let dragging = false;
+  /** The box of the element a click would capture. */
+  let outline: Box | null = null;
   const capture = { capture: true } as const;
   const active = { capture: true, passive: false } as const;
 
@@ -41,19 +52,72 @@ export function selectArea(): void {
     event.stopPropagation();
   };
 
-  const draw = (x: number, y: number) => {
-    if (start === null) return;
-    const left = Math.max(0, Math.min(start.x, x));
-    const top = Math.max(0, Math.min(start.y, y));
-    const right = Math.min(innerWidth, Math.max(start.x, x));
-    const bottom = Math.min(innerHeight, Math.max(start.y, y));
+  const cut = (a: Box, b: Box): Box => ({
+    left: Math.max(a.left, b.left),
+    top: Math.max(a.top, b.top),
+    right: Math.min(a.right, b.right),
+    bottom: Math.min(a.bottom, b.bottom),
+  });
+
+  /** The part in view of the innermost element at a point; `null` on the blank page. */
+  const elementAt = ({ x, y }: Point): Box | null => {
+    const root = document.documentElement;
+    let element = document.elementsFromPoint(x, y).find((hit) => hit !== host);
+    while (element instanceof SVGElement && element.ownerSVGElement !== null) element = element.ownerSVGElement;
+    if (element === undefined || element === root || element === document.body) return null;
+
+    // The window without its scrollbars: the body carries that size in quirks mode.
+    const { clientWidth, clientHeight } = document.scrollingElement ?? root;
+    let area = cut(element.getBoundingClientRect(), { left: 0, top: 0, right: clientWidth, bottom: clientHeight });
+    let { position } = getComputedStyle(element);
+    for (let parent = element.parentElement; parent !== null; parent = parent.parentElement) {
+      // The window clips a fixed element, and an absolute one ignores its static ancestors.
+      if (parent === document.body || parent === root || position === "fixed") break;
+      const style = getComputedStyle(parent);
+      if (position === "absolute" && style.position === "static") continue;
+      position = style.position;
+      // An inline element has no client width, and clips nothing.
+      if (style.overflow === "visible" || parent.clientWidth === 0) continue;
+      const edge = parent.getBoundingClientRect();
+      const left = edge.left + parent.clientLeft;
+      const top = edge.top + parent.clientTop;
+      area = cut(area, { left, top, right: left + parent.clientWidth, bottom: top + parent.clientHeight });
+    }
+
+    const width = area.right - area.left;
+    const height = area.bottom - area.top;
+    if (width < MIN_DRAG || height < MIN_DRAG) return null;
+    if (width >= clientWidth && height >= clientHeight) return null;
+    return area;
+  };
+
+  /** Lights up `area` and dims the rest, or dims everything. */
+  const show = (area: Box | null) => {
+    host.style.background = area === null ? DIM : "transparent";
+    if (area === null) {
+      box.style.display = "none";
+      return;
+    }
     Object.assign(box.style, {
       display: "block",
-      left: `${left}px`,
-      top: `${top}px`,
-      width: `${Math.max(0, right - left)}px`,
-      height: `${Math.max(0, bottom - top)}px`,
+      left: `${area.left}px`,
+      top: `${area.top}px`,
+      width: `${Math.max(0, area.right - area.left)}px`,
+      height: `${Math.max(0, area.bottom - area.top)}px`,
     });
+  };
+
+  /** Draws the rectangle from `from` to `to`, once they are far enough apart for a drag. */
+  const drag = (from: Point, to: Point) => {
+    dragging ||= Math.abs(to.x - from.x) >= MIN_DRAG || Math.abs(to.y - from.y) >= MIN_DRAG;
+    if (!dragging) return;
+    const area = {
+      left: Math.min(from.x, to.x),
+      top: Math.min(from.y, to.y),
+      right: Math.max(from.x, to.x),
+      bottom: Math.max(from.y, to.y),
+    };
+    show(cut(area, { left: 0, top: 0, right: innerWidth, bottom: innerHeight }));
   };
 
   const onPointerDown = (event: MouseEvent) => {
@@ -67,26 +131,33 @@ export function selectArea(): void {
     }
     if (event.button !== 0) return;
     start = { x: event.clientX, y: event.clientY };
-    host.style.background = "transparent";
-    draw(event.clientX, event.clientY);
+    dragging = false;
+    // Looked up again: Chrome sends no move for a pointer that was already there.
+    outline = elementAt(start);
+    show(outline);
   };
 
   const onPointerMove = (event: MouseEvent) => {
-    if (start === null) return;
+    const at = { x: event.clientX, y: event.clientY };
+    if (start === null) {
+      show(elementAt(at));
+      return;
+    }
     swallow(event);
-    draw(event.clientX, event.clientY);
+    drag(start, at);
   };
 
   const onPointerUp = (event: MouseEvent) => {
     if (start === null || event.button !== 0) return;
     swallow(event);
-    const message = {
-      type: "selection",
-      start,
-      end: { x: event.clientX, y: event.clientY },
-      viewport: { width: innerWidth, height: innerHeight },
-    };
+    const end = { x: event.clientX, y: event.clientY };
+    drag(start, end);
+    const corners = dragging
+      ? { start, end }
+      : outline && { start: { x: outline.left, y: outline.top }, end: { x: outline.right, y: outline.bottom } };
     remove();
+    if (corners === null) return;
+    const message = { type: "selection", ...corners, viewport: { width: innerWidth, height: innerHeight } };
     // Two frames: the page repaints without the overlay before the worker captures it.
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
