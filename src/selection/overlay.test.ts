@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MIN_SELECTION } from "../core/selection";
+import { cropBox, MIN_SELECTION, selectionRect } from "../core/selection";
 import { selectArea } from "./overlay";
 
 const sendMessage = vi.fn();
@@ -14,6 +14,7 @@ beforeEach(() => {
   });
   vi.stubGlobal("innerWidth", 800);
   vi.stubGlobal("innerHeight", 600);
+  vi.stubGlobal("devicePixelRatio", 1);
   // jsdom has no layout: the window is 800 by 600 with a 15-pixel scrollbar, and `place` puts
   // elements in it. The overlay, on top, is always the first thing under the pointer.
   sizes(document.documentElement, 785, 600);
@@ -63,17 +64,36 @@ function place(
 
 const SVG = "http://www.w3.org/2000/svg";
 
-/** Starts the overlay and returns what it outlines: `left,top,width,height`, or "none". */
-function select(): () => string {
+/** Starts the overlay and returns its closed root. */
+function open(): ShadowRoot {
   const attach = vi.spyOn(Element.prototype, "attachShadow");
   selectArea();
   const root = attach.mock.results.at(-1)?.value as ShadowRoot;
   attach.mockRestore();
-  const { style } = root.firstElementChild as HTMLElement;
+  return root;
+}
+
+/** Starts the overlay and returns what it outlines: `left,top,width,height`, or "none". */
+function select(): () => string {
+  const { style } = open().firstElementChild as HTMLElement;
   return () =>
     style.display === "none"
       ? "none"
       : [style.left, style.top, style.width, style.height].map((length) => parseFloat(length)).join();
+}
+
+/** Starts the overlay and returns its size label: what it says, "none" when hidden, and where it is. */
+function measure() {
+  const label = open().lastElementChild as HTMLElement;
+  // jsdom has no layout: the label is 70 by 20 whenever it shows.
+  const side = (pixels: number) => () => (label.style.display === "none" ? 0 : pixels);
+  Object.defineProperty(label, "offsetWidth", { get: side(70) });
+  Object.defineProperty(label, "offsetHeight", { get: side(20) });
+  return {
+    style: label.style,
+    says: () => (label.style.display === "none" ? "none" : label.textContent),
+    at: () => [label.style.left, label.style.top].map((length) => parseFloat(length)).join(),
+  };
 }
 
 function click(x: number, y: number): void {
@@ -112,6 +132,7 @@ describe("selectArea", () => {
       start: { x: 110, y: 70 },
       end: { x: 10, y: 20 },
       viewport: { width: 800, height: 600 },
+      density: 1,
     });
   });
 
@@ -251,6 +272,7 @@ describe("selectArea on an element", () => {
       start: { x: 40, y: 40 },
       end: { x: 140, y: 90 },
       viewport: { width: 800, height: 600 },
+      density: 1,
     });
   });
 
@@ -281,5 +303,88 @@ describe("selectArea on an element", () => {
     pointer("pointermove", 350, 52);
     pointer("pointerup", 350, 52);
     expect(sent()).toEqual([{ x: 50, y: 50 }, { x: 350, y: 52 }]);
+  });
+});
+
+describe("selectArea's size label", () => {
+  it("follows the drag, in any direction", () => {
+    const label = measure();
+    expect(label.says()).toBe("none");
+    pointer("pointerdown", 300, 300);
+    pointer("pointermove", 400, 350);
+    expect(label.says()).toBe("100 × 50");
+    pointer("pointermove", 100, 200);
+    expect(label.says()).toBe("200 × 100");
+  });
+
+  it("counts the pixels of the saved image", () => {
+    vi.stubGlobal("devicePixelRatio", 2);
+    const label = measure();
+    pointer("pointerdown", 100, 100);
+    pointer("pointermove", 300, 200);
+    expect(label.says()).toBe("400 × 200");
+  });
+
+  it("rounds as the crop does, edge by edge", () => {
+    vi.stubGlobal("devicePixelRatio", 1.25);
+    const label = measure();
+    pointer("pointerdown", 101, 102);
+    pointer("pointermove", 203, 204);
+    const { start, end } = { start: { x: 101, y: 102 }, end: { x: 203, y: 204 } };
+    const viewport = { width: 800, height: 600 };
+    const box = cropBox(selectionRect(start, end, viewport)!, viewport, { width: 1000, height: 750 }, 1.25);
+    expect(label.says()).toBe(`${box.width} × ${box.height}`);
+    expect(label.says()).toBe("128 × 127");
+  });
+
+  it("stops counting at the edges of the window", () => {
+    const label = measure();
+    pointer("pointerdown", 700, 500);
+    pointer("pointermove", 2000, 2000);
+    expect(label.says()).toBe("100 × 100");
+  });
+
+  it("shows nothing over an outlined element, or for a rectangle too thin to save", () => {
+    place("p", [40, 40, 400, 50]);
+    const label = measure();
+    pointer("pointermove", 50, 50);
+    expect(label.says()).toBe("none");
+    pointer("pointerdown", 50, 50);
+    expect(label.says()).toBe("none");
+    pointer("pointermove", 350, 50 + MIN_SELECTION - 1);
+    expect(label.says()).toBe("none");
+    pointer("pointermove", 350, 50 + MIN_SELECTION);
+    expect(label.says()).toBe(`300 × ${MIN_SELECTION}`);
+    pointer("pointermove", 350, 51);
+    expect(label.says()).toBe("none");
+  });
+
+  it("stays in the window: above the rectangle, then below, then inside, and clear of the scrollbar", () => {
+    const label = measure();
+    pointer("pointerdown", 100, 100);
+    pointer("pointermove", 300, 200);
+    expect(label.at()).toBe("100,76");
+    pointer("pointermove", 300, 10);
+    expect(label.at()).toBe("100,104");
+    pointer("pointermove", 780, 0);
+    expect(label.at()).toBe("100,104");
+    key("Escape");
+
+    const tall = measure();
+    pointer("pointerdown", 100, 0);
+    pointer("pointermove", 300, 600);
+    expect(tall.at()).toBe("100,4");
+    key("Escape");
+
+    const right = measure();
+    pointer("pointerdown", 780, 100);
+    pointer("pointermove", 790, 200);
+    expect(right.at()).toBe("715,76");
+  });
+
+  it("reads left to right on any page, and lets the pointer through", () => {
+    const { style } = measure();
+    expect(style.direction).toBe("ltr");
+    expect(style.pointerEvents).toBe("none");
   });
 });

@@ -13,11 +13,14 @@ Notable changes to grabd, newest first. The format follows
   asks for the optional `clipboardWrite` permission when you turn it on. A page saved in several
   PNGs still goes to Downloads.
 - Selection outlines the element under the pointer, and a click captures it.
+- While you drag in Selection, a label gives the size of the saved image in pixels.
 
 ### Changed
 
 - In Selection, a click no longer cancels, except on the page's background. Escape and
   right-click still do.
+- A selection on a zoomed page or a screen with a fractional density can differ by one pixel
+  from before: its edges are now rounded at the page's exact density.
 - grabd needs Chrome 157 or later; it needed 121.
 
 ## [0.1.0] - Unreleased

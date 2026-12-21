@@ -1,6 +1,6 @@
 /**
  * Draws the selection overlay on the page and reports the drag to the worker. A click is
- * reported as a drag around the element it lands on.
+ * reported as a drag around the element it lands on. A drag shows the size of the PNG it saves.
  *
  * Injected with `chrome.scripting.executeScript({ func })`: Chrome serialises this function
  * on its own, so it must stay self-contained — no imports, no reference to anything outside
@@ -33,7 +33,23 @@ export function selectArea(): void {
     boxShadow: `0 0 0 100vmax ${DIM}`,
     outline: "1px solid rgba(255, 255, 255, 0.9)",
   });
-  shadow.append(box);
+  const label = document.createElement("div");
+  // Inherited properties reach into a shadow root. `all` resets them, except the direction.
+  label.style.setProperty("all", "initial");
+  Object.assign(label.style, {
+    position: "absolute",
+    display: "none",
+    direction: "ltr",
+    pointerEvents: "none",
+    whiteSpace: "nowrap",
+    padding: "2px 6px",
+    borderRadius: "3px",
+    background: "rgba(0, 0, 0, 0.8)",
+    color: "#fff",
+    font: "12px/16px system-ui, sans-serif",
+    fontVariantNumeric: "tabular-nums",
+  });
+  shadow.append(box, label);
 
   type Point = { x: number; y: number };
   type Box = { left: number; top: number; right: number; bottom: number };
@@ -59,6 +75,12 @@ export function selectArea(): void {
     bottom: Math.min(a.bottom, b.bottom),
   });
 
+  /** The window without its scrollbars: the body carries that size in quirks mode. */
+  const view = () => {
+    const { clientWidth, clientHeight } = document.scrollingElement ?? document.documentElement;
+    return { clientWidth, clientHeight };
+  };
+
   /** The part in view of the innermost element at a point; `null` on the blank page. */
   const elementAt = ({ x, y }: Point): Box | null => {
     const root = document.documentElement;
@@ -66,8 +88,7 @@ export function selectArea(): void {
     while (element instanceof SVGElement && element.ownerSVGElement !== null) element = element.ownerSVGElement;
     if (element === undefined || element === root || element === document.body) return null;
 
-    // The window without its scrollbars: the body carries that size in quirks mode.
-    const { clientWidth, clientHeight } = document.scrollingElement ?? root;
+    const { clientWidth, clientHeight } = view();
     let area = cut(element.getBoundingClientRect(), { left: 0, top: 0, right: clientWidth, bottom: clientHeight });
     let { position } = getComputedStyle(element);
     for (let parent = element.parentElement; parent !== null; parent = parent.parentElement) {
@@ -107,17 +128,40 @@ export function selectArea(): void {
     });
   };
 
+  /** Says how large a PNG `area` saves, next to it; nothing when it is too thin to save. */
+  const measure = (area: Box) => {
+    if (area.right - area.left < MIN_DRAG || area.bottom - area.top < MIN_DRAG) {
+      label.style.display = "none";
+      return;
+    }
+    // Edge by edge, as `cropBox` rounds them.
+    const pixels = (from: number, to: number) =>
+      Math.round(to * devicePixelRatio) - Math.round(from * devicePixelRatio);
+    label.textContent = `${pixels(area.left, area.right)} × ${pixels(area.top, area.bottom)}`;
+    label.style.display = "block";
+
+    const GAP = 4;
+    const { clientWidth, clientHeight } = view();
+    const above = area.top - GAP - label.offsetHeight;
+    const below = area.bottom + GAP;
+    const fitsBelow = below + label.offsetHeight <= clientHeight;
+    label.style.top = `${above >= 0 ? above : fitsBelow ? below : area.top + GAP}px`;
+    label.style.left = `${Math.max(0, Math.min(area.left, clientWidth - label.offsetWidth))}px`;
+  };
+
   /** Draws the rectangle from `from` to `to`, once they are far enough apart for a drag. */
   const drag = (from: Point, to: Point) => {
     dragging ||= Math.abs(to.x - from.x) >= MIN_DRAG || Math.abs(to.y - from.y) >= MIN_DRAG;
     if (!dragging) return;
-    const area = {
+    const drawn = {
       left: Math.min(from.x, to.x),
       top: Math.min(from.y, to.y),
       right: Math.max(from.x, to.x),
       bottom: Math.max(from.y, to.y),
     };
-    show(cut(area, { left: 0, top: 0, right: innerWidth, bottom: innerHeight }));
+    const area = cut(drawn, { left: 0, top: 0, right: innerWidth, bottom: innerHeight });
+    show(area);
+    measure(area);
   };
 
   const onPointerDown = (event: MouseEvent) => {
@@ -157,7 +201,12 @@ export function selectArea(): void {
       : outline && { start: { x: outline.left, y: outline.top }, end: { x: outline.right, y: outline.bottom } };
     remove();
     if (corners === null) return;
-    const message = { type: "selection", ...corners, viewport: { width: innerWidth, height: innerHeight } };
+    const message = {
+      type: "selection",
+      ...corners,
+      viewport: { width: innerWidth, height: innerHeight },
+      density: devicePixelRatio,
+    };
     // Two frames: the page repaints without the overlay before the worker captures it.
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {

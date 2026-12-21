@@ -45,18 +45,18 @@ describe("selectionRect", () => {
 describe("cropBox", () => {
   it("scales the rectangle to the captured image's pixels", () => {
     const rect = { x: 10, y: 20, width: 100, height: 50 };
-    expect(cropBox(rect, viewport, { width: 1600, height: 1200 })).toEqual({
+    expect(cropBox(rect, viewport, { width: 1600, height: 1200 }, 2)).toEqual({
       x: 20,
       y: 40,
       width: 200,
       height: 100,
     });
-    expect(cropBox(rect, viewport, { width: 800, height: 600 })).toEqual(rect);
+    expect(cropBox(rect, viewport, { width: 800, height: 600 }, 1)).toEqual(rect);
   });
 
   it("rounds to whole pixels", () => {
     const rect = { x: 10.4, y: 0.6, width: 33.3, height: 33.3 };
-    expect(cropBox(rect, viewport, { width: 1200, height: 900 })).toEqual({
+    expect(cropBox(rect, viewport, { width: 1200, height: 900 }, 1.5)).toEqual({
       x: 16,
       y: 1,
       width: 50,
@@ -66,8 +66,20 @@ describe("cropBox", () => {
 
   it("never runs past the image", () => {
     const rect = { x: 700, y: 500, width: 100, height: 100 };
-    const box = cropBox(rect, viewport, { width: 1599, height: 1199 });
+    const box = cropBox(rect, viewport, { width: 1599, height: 1199 }, 2);
     expect(box.x + box.width).toBeLessThanOrEqual(1599);
     expect(box.y + box.height).toBeLessThanOrEqual(1199);
+  });
+
+  // Chrome rounds the window's size to whole CSS pixels: 1503 / 1.25 = 1202.4.
+  it("rounds each edge at the page's own density, not at the ratio of two rounded widths", () => {
+    const rect = { x: 0, y: 0, width: 1000, height: 1001 };
+    const box = cropBox(rect, { width: 1202, height: 715 }, { width: 1503, height: 1894 }, 1.25);
+    expect(box).toEqual({ x: 0, y: 0, width: 1250, height: 1251 });
+  });
+
+  it("ignores a density that the captured image does not have", () => {
+    const rect = { x: 10, y: 20, width: 100, height: 50 };
+    expect(cropBox(rect, viewport, { width: 800, height: 600 }, 3)).toEqual(rect);
   });
 });

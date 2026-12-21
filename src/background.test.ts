@@ -75,7 +75,13 @@ describe("background", () => {
 
     it("shows the ✓ badge after a selection is copied", async () => {
       await fake.sendMessage(
-        { type: "selection", start: { x: 0, y: 0 }, end: { x: 90, y: 90 }, viewport: { width: 800, height: 600 } },
+        {
+          type: "selection",
+          start: { x: 0, y: 0 },
+          end: { x: 90, y: 90 },
+          viewport: { width: 800, height: 600 },
+          density: 1,
+        },
         { id: FAKE_EXTENSION_ID, tab: { id: 1, windowId: 1, url: "https://example.com/" } },
       );
       await vi.waitFor(() => expect(fake.badge.text).toBe("✓"));
@@ -108,6 +114,7 @@ describe("background", () => {
       start: { x: 10, y: 20 },
       end: { x: 110, y: 70 },
       viewport: { width: 800, height: 600 },
+      density: 1,
     };
 
     it("draws the overlay when the menu asks for a selection", async () => {
@@ -157,6 +164,14 @@ describe("background", () => {
       await new Promise((resolve) => setTimeout(resolve, 10));
       expect(fake.captures).toEqual([]);
       expect(fake.downloads).toEqual([]);
+    });
+
+    it("ignores a selection that does not say its density", async () => {
+      fake.captureSize = { width: 800, height: 600 };
+      const tab = { id: 5, windowId: 1, url: "https://example.com/" };
+      await fake.sendMessage({ ...selection, density: undefined }, { id: FAKE_EXTENSION_ID, tab });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(fake.captures).toEqual([]);
     });
 
     it("saves nothing and shows no badge for a click", async () => {

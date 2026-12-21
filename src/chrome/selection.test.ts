@@ -16,12 +16,13 @@ beforeEach(() => {
 
 const at = new Date(2026, 11, 18, 18, 30, 12);
 
-function drag(start: [number, number], end: [number, number]): SelectionMessage {
+function drag(start: [number, number], end: [number, number], density = 2): SelectionMessage {
   return {
     type: "selection",
     start: { x: start[0], y: start[1] },
     end: { x: end[0], y: end[1] },
     viewport: { width: 800, height: 600 },
+    density,
   };
 }
 
@@ -60,6 +61,13 @@ describe("finishSelection", () => {
         conflictAction: "uniquify",
       },
     ]);
+  });
+
+  it("crops at the density the overlay measured with", async () => {
+    fake.captureSize = { width: 1001, height: 750 };
+    const tab = fake.addTab({ url: "https://example.com/" });
+    await finishSelection(drag([0, 0], [780, 100], 1.25), tab, at);
+    expect(vi.mocked(cropPng).mock.calls[0]?.[1]).toEqual({ x: 0, y: 0, width: 975, height: 125 });
   });
 
   it("copies the selected area and saves no file when copying is on", async () => {
