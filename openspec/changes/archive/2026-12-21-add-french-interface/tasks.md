@@ -45,6 +45,8 @@
     French store listing, and answered "French reads right". Nothing was changed, so the spec's
     quoted French stands, with the shortcuts written "Alt+Maj+V" and ordinary spaces before
     colons and inside « ».
-- [ ] 3.4 Every CI check is green on the pull request.
+- [x] 3.4 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
+  - Result (2026-12-21): on pull request #14, head `3a09464`, the one required check `ci` reads
+    success and the merge state is CLEAN.
