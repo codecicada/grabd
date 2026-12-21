@@ -31,11 +31,14 @@ export function selectionRect(start: Point, end: Point, viewport: Size): Rect | 
 }
 
 /**
- * The box to cut from a capture of `viewport`, in the capture's own pixels. The scale comes
- * from the image, so it covers both the device pixel ratio and page zoom.
+ * The box to cut from a capture of `viewport`, in the capture's own pixels. The scale is the
+ * page's `density`, which covers both the screen and page zoom, and which the overlay's size
+ * label uses too. Developer tools can fake it, so it has to match the image: Chrome rounds
+ * `viewport` to whole CSS pixels, hence to within one of them. Otherwise the image decides.
  */
-export function cropBox(rect: Rect, viewport: Size, image: Size): Rect {
-  const scale = image.width / viewport.width;
+export function cropBox(rect: Rect, viewport: Size, image: Size, density: number): Rect {
+  const matches = Math.abs(viewport.width * density - image.width) <= density;
+  const scale = matches ? density : image.width / viewport.width;
   const left = clamp(Math.round(rect.x * scale), image.width);
   const top = clamp(Math.round(rect.y * scale), image.height);
   const right = clamp(Math.round((rect.x + rect.width) * scale), image.width);

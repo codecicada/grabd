@@ -27,6 +27,8 @@ export interface SelectionMessage {
   start: Point;
   end: Point;
   viewport: Size;
+  /** The page's `devicePixelRatio`: saved pixels per CSS pixel. */
+  density: number;
 }
 
 export type FinishResult = CaptureResult | "cancelled";
@@ -49,6 +51,6 @@ export async function finishSelection(
   } catch {
     return "refused";
   }
-  const box = cropBox(rect, message.viewport, pngSize(dataUrl));
+  const box = cropBox(rect, message.viewport, pngSize(dataUrl), message.density);
   return deliverPng(await cropPng(dataUrl, box), tab.url, now);
 }

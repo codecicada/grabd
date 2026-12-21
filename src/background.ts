@@ -30,7 +30,8 @@ function isSelectionMessage(message: unknown): message is SelectionMessage {
     isPoint(m.start) &&
     isPoint(m.end) &&
     typeof m.viewport?.width === "number" &&
-    typeof m.viewport?.height === "number"
+    typeof m.viewport?.height === "number" &&
+    typeof m.density === "number"
   );
 }
 
