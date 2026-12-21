@@ -60,9 +60,10 @@
 - [x] 6.1 `npm run typecheck`, `npm test` and `npm run package` pass.
   - tdd: no — the checks themselves
   - Acceptance: all three exit 0. The build was also run in headless Chrome 159: with copying on, the three modes were pasted back at the right size with no file saved, and a 40,000-pixel page gave two files and left the clipboard alone; with it off, every capture was saved and no "✓" showed.
-- [ ] 6.2 By hand, in Chrome on Linux with `dist/` loaded unpacked: turn the switch on, answer Chrome's question, copy in each mode from the menu and by shortcut, and paste each into another application. Turn it off and check that a file is saved. Record what the menu does while Chrome asks.
+- [x] 6.2 By hand, in Chrome on Linux with `dist/` loaded unpacked: turn the switch on, answer Chrome's question, copy in each mode from the menu and by shortcut, and paste each into another application. Turn it off and check that a file is saved. Record what the menu does while Chrome asks.
   - tdd: no — needs a real desktop clipboard
   - Acceptance: every paste shows the capture, "✓" appears each time, and no file is saved while the switch is on.
+  - Result, 2026-12-21, Chrome on Linux: turning the switch on made Chrome ask "It could: Modify data you copy and paste", with the menu no longer in view. After Allow, the visible part, a selection and an entire page were pasted into another application, each showing the capture. The tester reported that it works, without separate notes for the shortcuts or for turning the switch off; those rest on the automated tests and the headless run in 6.1.
 - [ ] 6.3 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
