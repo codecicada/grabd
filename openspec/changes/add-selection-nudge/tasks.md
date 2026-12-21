@@ -35,9 +35,13 @@
   - tdd: no — a check of the built extension
   - Acceptance: Chrome delivers the keys while the button is held; each label equals its PNG's size; a press at the edge changes nothing; the page did not scroll.
   - Result (2026-12-21): headless Chrome 159, the build with keys sent through the DevTools protocol while the mouse button was held, at densities 1, 1.25, 1.5 and 2, one run on a right-to-left page and two on a page taller than the window. Chrome delivered every key. Each press changed the label by exactly 1, or 10 with Shift; at density 2 that is half a CSS pixel, so odd sizes such as `667 × 342` were reached. After the mouse moved on, the label kept the shift, and the PNG equalled it. At the right edge, Right and Shift+Right changed nothing and one Left took one pixel off; the PNG matched. Before a drag, arrow keys reached no page listener, the tall page did not scroll and no label showed; once the overlay was gone, keys reached the page again. The label and drag checks of earlier changes still pass at 1.25: 8 of 8 and 14 of 14.
-- [ ] 3.3 By hand, in Chrome on Linux with `dist/` loaded unpacked: drag, press the arrow keys with the button held, move the mouse a little, release.
+- [x] 3.3 By hand, in Chrome on Linux with `dist/` loaded unpacked: drag, press the arrow keys with the button held, move the mouse a little, release.
   - tdd: no — needs a real mouse and keyboard
   - Acceptance: the label follows each press and the saved file has the size it gave.
+  - Result (2026-12-21): the operator dragged on a real page, used the arrow keys with the button
+    held, and reported "it works". The saved image they sent is the part of the page they chose,
+    with neither the label nor the rectangle in it. This is the first run with a real keyboard
+    and a real mouse; the size match itself rests on 3.2.
 - [ ] 3.4 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
