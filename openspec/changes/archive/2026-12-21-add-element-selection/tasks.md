@@ -38,6 +38,7 @@
   - tdd: no — needs a real mouse
   - Acceptance: each PNG is what was outlined, and the three ways to cancel save nothing.
   - Result, 2026-12-21, Chrome on Linux: the tester reported that it works as intended, with two captures from a real page: one card cut exactly at its border, and one free rectangle. There were no separate notes for a picture, a table cell, the shortcut or the ways to cancel; the shortcut rests on `src/background.test.ts`, the ways to cancel on the headless run in 3.2, and a picture and a table cell on two cases added to that run afterwards, which passed at screen density 1 and 2.
-- [ ] 3.4 Every CI check is green on the pull request.
+- [x] 3.4 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
+  - Result: `ci` passed on `9f27669`, pull request 11.
