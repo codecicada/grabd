@@ -53,6 +53,8 @@
     middle of the page (608 × 337), above a rectangle that reaches the right edge (451 × 292),
     below a rectangle that touches the top edge (401 × 327), and below one at a zoom other
     than 100% (580 × 428). The label stayed in the window each time.
-- [ ] 4.4 Every CI check is green on the pull request.
+- [x] 4.4 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
+  - Result (2026-12-21): on pull request #12, head `63ca75a`, the one required check `ci` reads
+    success and the merge state is CLEAN.
