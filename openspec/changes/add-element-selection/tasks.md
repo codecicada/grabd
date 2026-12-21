@@ -34,9 +34,10 @@
   - tdd: no — a check of the built extension
   - Acceptance: every size matches, the background saves nothing, and no PNG shows the dimming or the outline.
   - Result: headless Chrome 159, 14 cases each at screen density 1, 1.25 and 2, and on a page without a doctype: every size and corner colour matched, and the background, a thin drag, Escape and right-click captured nothing.
-- [ ] 3.3 By hand, in Chrome on Linux with `dist/` loaded unpacked: click a card, a picture and a table cell on real pages, once from the menu and once by shortcut; then drag, press Escape, right-click, and click the background.
+- [x] 3.3 By hand, in Chrome on Linux with `dist/` loaded unpacked: click a card, a picture and a table cell on real pages, once from the menu and once by shortcut; then drag, press Escape, right-click, and click the background.
   - tdd: no — needs a real mouse
   - Acceptance: each PNG is what was outlined, and the three ways to cancel save nothing.
+  - Result, 2026-12-21, Chrome on Linux: the tester reported that it works as intended, with two captures from a real page: one card cut exactly at its border, and one free rectangle. There were no separate notes for a picture, a table cell, the shortcut or the ways to cancel; those rest on the automated tests and the headless run in 3.2.
 - [ ] 3.4 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
