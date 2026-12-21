@@ -2,8 +2,8 @@
 
 Text for each field of the store dashboard. Keep it in step with the README and
 `public/manifest.json`; change it here first, then paste. The text about copying,
-clicking an element, the size of the image and the arrow keys is for 0.2.0, and so are the
-screenshots: they go up with that version, not before.
+clicking an element, the size of the image and the arrow keys is for 0.2.0, and so is the
+French listing, and so are the screenshots: they go up with that version, not before.
 
 ## Store listing tab
 
@@ -11,7 +11,7 @@ screenshots: they go up with that version, not before.
 
 grabd
 
-**Short description** (from `manifest.json`, at most 132 characters)
+**Short description** (from `_locales/en/messages.json`, at most 132 characters)
 
 Grab what you see.
 
@@ -60,6 +60,40 @@ https://github.com/codecicada/grabd
 **Support URL**
 
 https://github.com/codecicada/grabd/issues
+
+## Store listing tab, in French
+
+The dashboard's French listing, for Chrome set to French. The name, the category, the graphics
+and the addresses are the same as in English; if the dashboard asks for French screenshots,
+upload the same pictures. The short description comes from `_locales/fr/messages.json`.
+
+**Short description**
+
+Capturez ce que vous voyez.
+
+**Detailed description**
+
+```text
+grabd fait une capture d'écran de l'onglet ouvert et l'enregistre en PNG dans votre dossier Téléchargements. Rien de plus.
+
+Cliquez sur le bouton grabd et choisissez un mode, ou utilisez son raccourci :
+• Partie visible (Alt+Maj+V) : ce que la fenêtre affiche.
+• Sélection (Alt+Maj+S) : cliquez sur un élément pour capturer exactement celui-ci, ou tracez un rectangle sur la page en voyant la taille de l'image pendant le tracé. Bouton toujours enfoncé, les flèches du clavier déplacent le coin d'un pixel, de dix avec Maj. Échap, un clic droit ou un clic sur le fond de la page annule.
+• Page entière (Alt+Maj+F) : la page défile toute seule et est enregistrée en entier. Les barres qui restent en place n'apparaissent qu'une fois, et la page revient là où vous étiez.
+
+Page entière gère aussi les applications web qui font défiler un panneau à l'intérieur de la page, comme les messageries et les gestionnaires de fichiers, ainsi que les pages trop hautes pour une seule image, enregistrées en plusieurs parties numérotées.
+
+Les fichiers portent le nom du site et l'heure, par exemple grabd-example.com-2026-12-19-214005.png. Pas de boîte de dialogue, pas d'éditeur.
+
+Vous préférez coller ? Activez « Copier au lieu d'enregistrer » dans le menu : les captures vont dans le presse-papiers. Chrome vous demande d'abord votre autorisation. Les pages qui demandent plusieurs images sont toujours enregistrées en fichiers.
+
+grabd reste petit, exprès :
+• Pas de compte, pas de synchronisation, pas de statistiques, pas de publicité.
+• Aucune requête réseau. Vos captures ne quittent jamais votre ordinateur.
+• Aucun accès à un site tant que vous n'avez pas cliqué sur grabd sur ce site.
+
+grabd est open source, sous licence MIT : https://github.com/codecicada/grabd
+```
 
 ## Privacy practices tab
 

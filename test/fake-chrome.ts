@@ -1,4 +1,5 @@
 import { bytesToDataUrl } from "../src/core/data-url";
+import { i18nIn } from "./i18n";
 import { pngHeader } from "./png-header";
 
 /** In-memory stand-in for the parts of `chrome.*` grabd uses. */
@@ -146,6 +147,7 @@ export function installFakeChrome(): FakeChrome {
       id: FAKE_EXTENSION_ID,
       onMessage: { addListener: (listener: MessageListener) => messageListeners.push(listener) },
     },
+    i18n: i18nIn("en"),
     commands: {
       onCommand: { addListener: (listener: CommandListener) => commandListeners.push(listener) },
     },

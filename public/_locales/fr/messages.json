@@ -1,0 +1,32 @@
+{
+  "lang": {
+    "message": "fr"
+  },
+  "description": {
+    "message": "Capturez ce que vous voyez."
+  },
+  "modeVisible": {
+    "message": "Partie visible"
+  },
+  "modeSelection": {
+    "message": "Sélection"
+  },
+  "modeEntire": {
+    "message": "Page entière"
+  },
+  "copySwitch": {
+    "message": "Copier au lieu d'enregistrer"
+  },
+  "blocked": {
+    "message": "Chrome n'autorise pas les captures d'écran de cette page."
+  },
+  "commandVisible": {
+    "message": "Capturer la partie visible"
+  },
+  "commandSelection": {
+    "message": "Capturer une sélection"
+  },
+  "commandEntire": {
+    "message": "Capturer la page entière"
+  }
+}
