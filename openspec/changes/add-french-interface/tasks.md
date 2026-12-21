@@ -38,9 +38,13 @@
   - tdd: no — a check of the built extension
   - Acceptance: French for both French runs, English for German.
   - Result (2026-12-21): headless Chrome 159 with the build loaded unpacked. With `--lang=fr`, the menu read "Partie visible", "Sélection", "Page entière", "Copier au lieu d'enregistrer" and "Chrome n'autorise pas les captures d'écran de cette page.", with `lang="fr"`; `chrome.commands.getAll` gave "Capturer la partie visible", "Capturer une sélection" and "Capturer la page entière"; `chrome.management.getSelf` gave "Capturez ce que vous voyez." and the name "grabd". With `--lang=de`, all of it was English and `lang="en"`. With `--lang=fr-CA` everything was French too, but Chrome reported its language as `fr`, so the fall-back from a regional French to `fr` was not itself exercised.
-- [ ] 3.3 By hand, the operator starts Chrome in French on Linux (`google-chrome --lang=fr`) with `dist/` loaded unpacked, reads every French text, menu, shortcuts and store listing, and corrects what reads wrong.
+- [x] 3.3 By hand, the operator starts Chrome in French on Linux (`google-chrome --lang=fr`) with `dist/` loaded unpacked, reads every French text, menu, shortcuts and store listing, and corrects what reads wrong.
   - tdd: no — a proofreading
   - Acceptance: the operator approves the French as it stands in the branch.
+  - Result (2026-12-21): the operator read the French, the nine texts of the extension and the
+    French store listing, and answered "French reads right". Nothing was changed, so the spec's
+    quoted French stands, with the shortcuts written "Alt+Maj+V" and ordinary spaces before
+    colons and inside « ».
 - [ ] 3.4 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
