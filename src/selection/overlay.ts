@@ -60,6 +60,10 @@ export function selectArea(): void {
   let dragging = false;
   /** The box of the element a click would capture. */
   let outline: Box | null = null;
+  /** Where the pointer last was during a drag. */
+  let pointerAt: Point = { x: 0, y: 0 };
+  /** How far the arrow keys moved the dragged corner, in saved pixels; null until a key is pressed. */
+  let shift: Point | null = null;
   const capture = { capture: true } as const;
   const active = { capture: true, passive: false } as const;
 
@@ -164,6 +168,47 @@ export function selectArea(): void {
     measure(area);
   };
 
+  /** The saved pixel at CSS position `from`, kept between 0 and `size`. */
+  const pixel = (from: number, size: number) => Math.round(Math.min(Math.max(from, 0), size) * devicePixelRatio);
+
+  /**
+   * Where the dragged corner is for the pointer at `at`: the pointer itself, or, once an arrow key
+   * was pressed, the pointer's saved pixel plus the shift, on a saved-pixel boundary.
+   */
+  const corner = (at: Point): Point => {
+    if (shift === null) return at;
+    const { x, y } = shift;
+    return {
+      x: (pixel(at.x, innerWidth) + x) / devicePixelRatio,
+      y: (pixel(at.y, innerHeight) + y) / devicePixelRatio,
+    };
+  };
+
+  const ARROWS = new Map<string, Point>([
+    ["ArrowLeft", { x: -1, y: 0 }],
+    ["ArrowRight", { x: 1, y: 0 }],
+    ["ArrowUp", { x: 0, y: -1 }],
+    ["ArrowDown", { x: 0, y: 1 }],
+  ]);
+
+  /** Moves the dragged corner by `step` saved pixels, unless that takes it out of the window. */
+  const nudge = (step: Point) => {
+    if (start === null || !dragging) return;
+    const now = shift ?? { x: 0, y: 0 };
+    // In saved pixels: the pointer's, the corner's kept in the window, then the corner's next.
+    const next = (from: number, size: number, by: number, move: number) => {
+      const pointer = pixel(from, size);
+      const edge = pixel(size, size);
+      const to = Math.min(Math.max(pointer + by, 0), edge) + move;
+      return to < 0 || to > edge ? null : to - pointer;
+    };
+    const x = next(pointerAt.x, innerWidth, now.x, step.x);
+    const y = next(pointerAt.y, innerHeight, now.y, step.y);
+    if (x === null || y === null) return;
+    shift = { x, y };
+    drag(start, corner(pointerAt));
+  };
+
   const onPointerDown = (event: MouseEvent) => {
     swallow(event);
     if (event.button === 2) {
@@ -175,7 +220,9 @@ export function selectArea(): void {
     }
     if (event.button !== 0) return;
     start = { x: event.clientX, y: event.clientY };
+    pointerAt = start;
     dragging = false;
+    shift = null;
     // Looked up again: Chrome sends no move for a pointer that was already there.
     outline = elementAt(start);
     show(outline);
@@ -188,13 +235,14 @@ export function selectArea(): void {
       return;
     }
     swallow(event);
-    drag(start, at);
+    pointerAt = at;
+    drag(start, corner(at));
   };
 
   const onPointerUp = (event: MouseEvent) => {
     if (start === null || event.button !== 0) return;
     swallow(event);
-    const end = { x: event.clientX, y: event.clientY };
+    const end = corner({ x: event.clientX, y: event.clientY });
     drag(start, end);
     const corners = dragging
       ? { start, end }
@@ -216,6 +264,14 @@ export function selectArea(): void {
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
+    const arrow = ARROWS.get(event.key);
+    if (arrow !== undefined) {
+      // The page never gets them, so it cannot scroll under the overlay.
+      swallow(event);
+      const by = event.shiftKey ? 10 : 1;
+      nudge({ x: arrow.x * by, y: arrow.y * by });
+      return;
+    }
     if (event.key !== "Escape") return;
     swallow(event);
     remove();
