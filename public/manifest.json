@@ -3,8 +3,9 @@
   "name": "grabd",
   "version": "0.1.0",
   "description": "Grab what you see.",
-  "minimum_chrome_version": "121",
+  "minimum_chrome_version": "157",
   "permissions": ["activeTab", "downloads", "scripting"],
+  "optional_permissions": ["clipboardWrite"],
   "background": {
     "service_worker": "background.js",
     "type": "module"

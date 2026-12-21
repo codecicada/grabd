@@ -16,9 +16,10 @@ fewer lines.
 ## Rules every change follows
 
 - **Local only.** No network requests, no remote code, no telemetry. A screenshot goes
-  from the tab to a file in Downloads and nowhere else.
-- **Least permissions.** grabd uses `activeTab`, `downloads` and `scripting`, and no host
-  permissions. A change that needs another permission says which and why.
+  from the tab to a file in Downloads, or to the clipboard when the user turned copying on,
+  and nowhere else.
+- **Least permissions.** grabd uses `activeTab`, `downloads` and `scripting`, the optional
+  `clipboardWrite` once the user turns copying on, and no host permissions. A change that needs another permission says which and why.
 - **Inspired by, never copied.** Taking screenshots is common ground; another extension's
   code, UI, wording and assets are not. Do not copy them in.
 - **No secrets.** Never commit a key, a `.pem`, a `.env` file or a store credential.

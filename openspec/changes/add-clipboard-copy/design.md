@@ -8,7 +8,7 @@ Seam: `src/chrome/capture.ts` — every mode already ends in `savePng`; a new `d
 
 **Context.** `clipboardWrite` shows a warning. Added as a required permission, it would disable grabd for every user at the update until they accept. A remembered setting would need the `storage` permission, and `PRIVACY.md` says grabd stores nothing.
 
-**Decision.** `clipboardWrite` goes in `optional_permissions`. The popup calls `permissions.request` and `permissions.remove` from the switch's click; popup and worker read the state with `permissions.contains`. Needed by "Off by default", "Turn copying on", "Permission declined" and "Turn copying off".
+**Decision.** `clipboardWrite` goes in `optional_permissions`. The popup calls `permissions.request` and `permissions.remove` from the switch's click; popup and worker read the state with `permissions.contains`. A small new module, `src/chrome/copying.ts`, holds these calls for both. Needed by "Off by default", "Turn copying on", "Permission declined" and "Turn copying off".
 
 **Consequences.** Popup and worker cannot disagree. If Chrome closes the menu to ask its question, the answer still counts and the next menu shows it. After the first acceptance Chrome usually grants it again without asking.
 

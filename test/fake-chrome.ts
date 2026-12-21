@@ -40,6 +40,16 @@ export interface FakeChrome {
   refuseCaptures(): void;
   /** Makes every `scripting.executeScript` reject, as Chrome does in its PDF viewer. */
   refuseInjection(): void;
+  /** The optional permissions grabd holds now. */
+  granted: Set<string>;
+  /** What `permissions.request` asked for, in order. */
+  permissionRequests: string[];
+  /** Makes every `permissions.request` answer no, as when the user declines Chrome's question. */
+  declinePermissions(): void;
+  /** Data URLs of the PNGs written to the clipboard, in order. */
+  copies: string[];
+  /** Makes every clipboard write reject, even with the permission. */
+  refuseCopies(): void;
   /** Makes `captureVisibleTab` return a PNG header of this size instead of `FAKE<windowId>`. */
   captureSize?: { width: number; height: number };
   addTab(tab: Partial<FakeTab> & { url?: string }): FakeTab;
@@ -56,6 +66,11 @@ export function installFakeChrome(): FakeChrome {
   let nextId = 1;
   let refuse = false;
   let refuseInject = false;
+  let decline = false;
+  let refuseCopy = false;
+  const granted = new Set<string>();
+  const permissionRequests: string[] = [];
+  const copies: string[] = [];
   const injections: FakeChrome["injections"] = [];
   const tabs: FakeTab[] = [];
   const captures: FakeChrome["captures"] = [];
@@ -114,6 +129,19 @@ export function installFakeChrome(): FakeChrome {
         return [{ frameId: 0, result: handler === undefined ? undefined : await handler(...(args ?? [])) }];
       },
     },
+    permissions: {
+      contains: async ({ permissions = [] }: { permissions?: string[] }) => permissions.every((p) => granted.has(p)),
+      request: async ({ permissions = [] }: { permissions?: string[] }) => {
+        permissionRequests.push(...permissions);
+        if (decline) return false;
+        for (const p of permissions) granted.add(p);
+        return true;
+      },
+      remove: async ({ permissions = [] }: { permissions?: string[] }) => {
+        for (const p of permissions) granted.delete(p);
+        return true;
+      },
+    },
     runtime: {
       id: FAKE_EXTENSION_ID,
       onMessage: { addListener: (listener: MessageListener) => messageListeners.push(listener) },
@@ -125,6 +153,25 @@ export function installFakeChrome(): FakeChrome {
 
   (globalThis as { chrome?: typeof chrome }).chrome = api;
 
+  // The worker's clipboard: Chrome refuses a write without the permission.
+  class FakeClipboardItem {
+    constructor(readonly items: Record<string, Blob>) {}
+  }
+  Object.defineProperty(globalThis, "ClipboardItem", { configurable: true, value: FakeClipboardItem });
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: {
+      write: async ([item]: FakeClipboardItem[]) => {
+        if (refuseCopy || !granted.has("clipboardWrite")) {
+          throw new DOMException("Write permission denied.", "NotAllowedError");
+        }
+        const png = item?.items["image/png"];
+        if (png === undefined) throw new Error("No image/png in the ClipboardItem.");
+        copies.push(bytesToDataUrl(new Uint8Array(await png.arrayBuffer()), png.type));
+      },
+    },
+  });
+
   const fake: FakeChrome = {
     api,
     tabs,
@@ -133,6 +180,15 @@ export function installFakeChrome(): FakeChrome {
     badge,
     injections,
     badgeHistory,
+    granted,
+    permissionRequests,
+    declinePermissions: () => {
+      decline = true;
+    },
+    copies,
+    refuseCopies: () => {
+      refuseCopy = true;
+    },
     onInject: (func, handler) => {
       injectHandlers.set(func, handler);
     },

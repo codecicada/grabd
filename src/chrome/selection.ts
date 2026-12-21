@@ -2,7 +2,7 @@ import { isCapturable } from "../core/capturable";
 import { pngSize } from "../core/png";
 import { cropBox, selectionRect, type Point, type Size } from "../core/selection";
 import { selectArea } from "../selection/overlay";
-import { savePng } from "./capture";
+import { deliverPng, type CaptureResult } from "./capture";
 import { cropPng } from "./crop";
 
 export type StartResult = "started" | "refused";
@@ -29,11 +29,11 @@ export interface SelectionMessage {
   viewport: Size;
 }
 
-export type FinishResult = "saved" | "cancelled" | "refused";
+export type FinishResult = CaptureResult | "cancelled";
 
 /**
- * Saves the area the user dragged: captures the window, crops the capture to the rectangle
- * and saves it. "cancelled", with nothing captured, when the drag is too small to be a
+ * Copies or saves the area the user dragged: captures the window, crops the capture to the
+ * rectangle and delivers it. "cancelled", with nothing captured, when the drag is too small to be a
  * selection.
  */
 export async function finishSelection(
@@ -50,6 +50,5 @@ export async function finishSelection(
     return "refused";
   }
   const box = cropBox(rect, message.viewport, pngSize(dataUrl));
-  await savePng(await cropPng(dataUrl, box), tab.url, now);
-  return "saved";
+  return deliverPng(await cropPng(dataUrl, box), tab.url, now);
 }

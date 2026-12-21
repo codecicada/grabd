@@ -18,7 +18,8 @@ Get grabd from the
 
 Screenshots go straight to your Downloads folder as
 `grabd-<site>-<date>-<time>.png`, for example
-`grabd-example.com-2026-12-18-183012.png`.
+`grabd-example.com-2026-12-18-183012.png`. Turn on **Copy instead of save** in the menu and
+they go to the clipboard instead, ready to paste.
 
 ## Use it
 
@@ -42,6 +43,11 @@ without the rest of the window. A panel inside a frame is not seen. A page talle
 lets one image be is saved whole, as several numbered PNGs (`-1.png`, `-2.png`, ...) to read
 top to bottom; if Chrome is set to ask where to save each file, it asks once per part.
 
+**Copy instead of save** applies to every mode and shortcut until you turn it off. Chrome asks
+for your permission the first time. A green **✓** on the grabd button means the screenshot is on
+the clipboard. The clipboard holds one image, so a page saved in several PNGs still goes to
+Downloads, and so does a screenshot Chrome refuses to copy.
+
 Change a shortcut at `chrome://extensions/shortcuts`. Chrome does not let any extension
 capture its own pages (`chrome://…`) or the Chrome Web Store: there, the menu greys the
 modes out, and a shortcut shows a red **!** on the grabd button.
@@ -58,13 +64,14 @@ your computer.
 | `activeTab` | Capture the tab you clicked grabd on, or pressed a shortcut in, and read its address for the file name. Nothing else. |
 | `downloads` | Save the PNG to your Downloads folder. |
 | `scripting` | Draw the selection rectangle, or scroll the page for the entire page, on the tab you chose. It runs only after you pick a mode or press its shortcut. |
+| `clipboardWrite` | Optional: Chrome asks only when you turn on **Copy instead of save**, and turning it off gives it back. Put the PNG on the clipboard. grabd cannot read the clipboard. |
 
 No host permissions. grabd never reads a page you did not ask it to capture, and never
 makes a network request. The [privacy policy](PRIVACY.md) says the same, in full.
 
 ## Build and load locally
 
-Needs Node 24 (see `.nvmrc`). grabd runs on Chrome 121 or later.
+Needs Node 24 (see `.nvmrc`). grabd runs on Chrome 157 or later.
 
 ```sh
 npm ci

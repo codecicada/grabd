@@ -143,7 +143,7 @@ const work = mkdtempSync(join(tmpdir(), "grabd-shots-work-"));
 try {
   // The menu: popup.html, told the tab is an ordinary page, so every mode is on.
   const stub = await page<{ identifier: string }>("Page.addScriptToEvaluateOnNewDocument", {
-    source: `window.chrome = { tabs: { query: async () => [{ url: "https://example.com/" }] }, runtime: { sendMessage: async () => {} } };`,
+    source: `window.chrome = { tabs: { query: async () => [{ url: "https://example.com/" }] }, runtime: { sendMessage: async () => {} }, permissions: { contains: async () => false } };`,
   });
   await open(`${origin}/popup.html`);
   const box = await evaluate<{ width: number; height: number }>(

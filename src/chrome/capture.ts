@@ -1,11 +1,15 @@
 import { isCapturable } from "../core/capturable";
+import { dataUrlToBytes } from "../core/data-url";
 import { fileName } from "../core/file-name";
+import { isCopying } from "./copying";
 
-export type CaptureResult = "saved" | "refused";
+/** Where a capture went: the clipboard or Downloads. */
+export type Delivery = "copied" | "saved";
+export type CaptureResult = Delivery | "refused";
 
 /**
- * Captures what the window shows of `tab` and saves it to Downloads as a PNG.
- * Returns "refused" when Chrome does not allow the capture; nothing is saved then.
+ * Captures what the window shows of `tab` and copies it or saves it to Downloads, as a PNG.
+ * Returns "refused" when Chrome does not allow the capture; it goes nowhere then.
  */
 export async function captureVisible(
   tab: { windowId: number; url?: string },
@@ -18,7 +22,24 @@ export async function captureVisible(
   } catch {
     return "refused";
   }
-  await savePng(dataUrl, tab.url, now);
+  return deliverPng(dataUrl, tab.url, now);
+}
+
+/**
+ * Copies a PNG data URL to the clipboard when the user turned copying on, else saves it to
+ * Downloads. Saves it too when Chrome refuses the copy, so that no capture is lost.
+ */
+export async function deliverPng(dataUrl: string, url: string | undefined, now: Date): Promise<Delivery> {
+  if (await isCopying()) {
+    try {
+      const png = new Blob([dataUrlToBytes(dataUrl) as BlobPart], { type: "image/png" });
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+      return "copied";
+    } catch {
+      // Falls through to the download.
+    }
+  }
+  await savePng(dataUrl, url, now);
   return "saved";
 }
 

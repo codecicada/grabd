@@ -8,8 +8,20 @@ const MODES: { mode: Mode; label: string }[] = [
   { mode: "entire", label: "Entire page" },
 ];
 
-/** Draws the menu of capture modes into `root`, replacing what was there. */
-export function renderMenu(root: HTMLElement, capturable: boolean, pick: (mode: Mode) => void): void {
+/** The "Copy instead of save" switch: its state, and how to change it. */
+export interface CopySwitch {
+  on: boolean;
+  /** Asks for the switch to be `on` or off, and returns what it became. */
+  change: (on: boolean) => Promise<boolean>;
+}
+
+/** Draws the capture modes and the copy switch into `root`, replacing what was there. */
+export function renderMenu(
+  root: HTMLElement,
+  capturable: boolean,
+  pick: (mode: Mode) => void,
+  copy: CopySwitch,
+): void {
   root.replaceChildren();
   const list = document.createElement("div");
   list.className = "modes";
@@ -28,4 +40,18 @@ export function renderMenu(root: HTMLElement, capturable: boolean, pick: (mode: 
     reason.textContent = "Chrome does not allow screenshots of this page.";
     root.append(reason);
   }
+  root.append(copySwitch(copy));
+}
+
+function copySwitch({ on, change }: CopySwitch): HTMLElement {
+  const label = document.createElement("label");
+  label.className = "copy";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.checked = on;
+  box.addEventListener("change", async () => {
+    box.checked = await change(box.checked);
+  });
+  label.append(box, "Copy instead of save");
+  return label;
 }

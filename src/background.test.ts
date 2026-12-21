@@ -57,6 +57,51 @@ describe("background", () => {
     expect(fake.downloads).toEqual([]);
   });
 
+  describe("copying", () => {
+    beforeEach(() => {
+      fake.granted.add("clipboardWrite");
+      fake.captureSize = { width: 800, height: 600 };
+      fake.addTab({ url: "https://example.com/", active: true });
+    });
+
+    it("shows the ✓ badge after the visible part is copied, from the menu and the shortcut", async () => {
+      await fake.sendMessage({ type: "capture", mode: "visible" });
+      await vi.waitFor(() => expect(fake.badgeHistory).toEqual(["✓"]));
+      await fake.pressCommand("capture-visible");
+      await vi.waitFor(() => expect(fake.badgeHistory).toEqual(["✓", "✓"]));
+      expect(fake.copies).toHaveLength(2);
+      expect(fake.downloads).toEqual([]);
+    });
+
+    it("shows the ✓ badge after a selection is copied", async () => {
+      await fake.sendMessage(
+        { type: "selection", start: { x: 0, y: 0 }, end: { x: 90, y: 90 }, viewport: { width: 800, height: 600 } },
+        { id: FAKE_EXTENSION_ID, tab: { id: 1, windowId: 1, url: "https://example.com/" } },
+      );
+      await vi.waitFor(() => expect(fake.badge.text).toBe("✓"));
+      expect(fake.copies).toHaveLength(1);
+      expect(fake.downloads).toEqual([]);
+    });
+
+    it("shows the ✓ badge after the entire page is copied, not after it is saved", async () => {
+      await fake.pressCommand("capture-entire-page");
+      await vi.waitFor(() => expect(entire.tabs).toHaveLength(1));
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(fake.badge.text).toBe("");
+      entire.result = "copied";
+      await fake.pressCommand("capture-entire-page");
+      await vi.waitFor(() => expect(fake.badge.text).toBe("✓"));
+    });
+
+    it("shows no badge when the copy fails and the capture is saved", async () => {
+      fake.refuseCopies();
+      await fake.pressCommand("capture-visible");
+      await vi.waitFor(() => expect(fake.downloads).toHaveLength(1));
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(fake.badgeHistory).toEqual([]);
+    });
+  });
+
   describe("selection", () => {
     const selection = {
       type: "selection",

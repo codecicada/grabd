@@ -13,7 +13,8 @@ visible part, a selection or the entire page — and saves it as a PNG. Read
   must say in its proposal why the three capture modes need it. No editor, no PDF, no
   upload.
 - **Local only.** No network calls, no remote code, no telemetry. Screenshots go from the
-  tab to a file on the user's computer and nowhere else.
+  tab to a file on the user's computer, or to the clipboard when the user turned copying
+  on, and nowhere else.
 - **Least permissions.** Request only the Chrome permissions a change needs, and name
   them in the proposal. No host permissions, no `debugger`.
 - **Inspired by, never copied.** Taking screenshots is common ground. Code, UI,
