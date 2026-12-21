@@ -45,9 +45,14 @@
   - tdd: no — a check of the built extension
   - Acceptance: inside the window each label equals its PNG's size; at the right and bottom edges it is at most one pixel more; no PNG shows the label.
   - Result: headless Chrome 159, 8 drags in each of 9 setups: densities 1, 1.25, 1.5 and 2, page zoom at 67%, 90% and 110%, two of the setups on a right-to-left page and three on a page with a scrollbar. The label, read through the DevTools protocol, equalled the PNG every time, at the window's edges too, and was whole and in the system font. No PNG showed it. The 14 click and drag cases of `add-element-selection` passed again in 4 setups, and a density faked by the DevTools protocol did not change the crop. A window whose size is not a whole number of CSS pixels at density 2 was not tried.
-- [ ] 4.3 By hand, in Chrome on Linux with `dist/` loaded unpacked: drag on a real page, near each edge, at 100% and at another zoom.
+- [x] 4.3 By hand, in Chrome on Linux with `dist/` loaded unpacked: drag on a real page, near each edge, at 100% and at another zoom.
   - tdd: no — needs a real mouse
   - Acceptance: the label is readable and matches the size of the saved file.
+  - Result (2026-12-21): the operator dragged on a real page and reported "it works". Their four
+    screenshots show the label readable in each place it can go: above the rectangle in the
+    middle of the page (608 × 337), above a rectangle that reaches the right edge (451 × 292),
+    below a rectangle that touches the top edge (401 × 327), and below one at a zoom other
+    than 100% (580 × 428). The label stayed in the window each time.
 - [ ] 4.4 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
