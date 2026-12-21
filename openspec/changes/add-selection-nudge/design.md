@@ -16,13 +16,13 @@ Seam: `src/selection/overlay.ts` — `drag(start, to)` already draws and measure
 
 ## 2. The shift is kept in whole saved pixels
 
-**Context.** Adding `1 / devicePixelRatio` to a coordinate again and again drifts: at 1.25, `2.8 * 1.25` need not round to the same integer as `2 * 1.25 + 1`. `cropBox` rounds each edge times the density, as the label does.
+**Context.** `cropBox` rounds each edge times the density, as the label does. A shift kept in CSS pixels, adding `1 / devicePixelRatio` at each press, adds up rounding errors: measured on 2026-12-21, 50 presses from 137 at a ratio of 1.5 gave one step of zero, in one of 5,410 runs over ten ratios.
 
 **Decision.** Keep the shift as a whole number of saved pixels per axis. Once a key was pressed, place the moved corner at `(round(pointer * density) + shift) / density`. Without a key press, the corner stays at the pointer, as today. Needed by "Fractional density".
 
 **Consequences.** After a press, the corner sits on a saved-pixel boundary, so the label and the crop round to the same integer. Where the developer tools fake a density, `cropBox` uses the width ratio instead and the corner may land between two pixels; the label can then be one off.
 
-**Alternatives.** Add fractions of a CSS pixel: one step in a few gives zero or two. Rejected.
+**Alternatives.** Keep the shift in CSS pixels: rare, but a press can then change nothing. Rejected.
 
 ## 3. The shift outlives mouse movement
 

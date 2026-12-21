@@ -2,8 +2,8 @@
 
 Text for each field of the store dashboard. Keep it in step with the README and
 `public/manifest.json`; change it here first, then paste. The text about copying,
-clicking an element and the size of the image is for 0.2.0, and so are the screenshots: they go
-up with that version, not before.
+clicking an element, the size of the image and the arrow keys is for 0.2.0, and so are the
+screenshots: they go up with that version, not before.
 
 ## Store listing tab
 
@@ -22,7 +22,7 @@ grabd takes a screenshot of the tab you are on and saves it as a PNG in your Dow
 
 Click the grabd button and pick a mode, or press its shortcut:
 • Visible part (Alt+Shift+V): what the window shows.
-• Selection (Alt+Shift+S): click an element to capture exactly that, or drag a rectangle over the page and see the size of the image as you drag. Escape, right-click or a click on the page's background cancels.
+• Selection (Alt+Shift+S): click an element to capture exactly that, or drag a rectangle over the page and see the size of the image as you drag. With the button still down, the arrow keys move the corner by one pixel, ten with Shift. Escape, right-click or a click on the page's background cancels.
 • Entire page (Alt+Shift+F): the page scrolls by itself and is saved whole. Bars that stay in place appear once, and the page goes back to where you were.
 
 Entire page also handles web apps that scroll a panel inside the page, like mail and file managers, and pages taller than one image may be, which it saves as numbered parts.

@@ -34,8 +34,9 @@ Click the grabd button and pick a mode, or press the mode's shortcut:
 For a selection, the page dims and the element under the pointer is outlined: click to save
 exactly that, or drag a rectangle and let go to save that area. Text gives its paragraph; for
 the whole card around it, point at the card's edge. While you drag, a label gives the size of the
-image you will get, in pixels. Only the part in view is saved. Escape, a right-click or a click
-on the page's background cancels.
+image you will get, in pixels; with the button still down, the arrow keys move the corner you
+drag by one pixel, ten with Shift. Only the part in view is saved. Escape, a right-click or a
+click on the page's background cancels.
 
 For the entire page, the page scrolls by itself, about two screens a second, and the grabd
 button counts the screens. Bars that stay in place, like a fixed header, appear once, at the

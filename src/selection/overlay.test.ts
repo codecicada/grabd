@@ -115,8 +115,10 @@ function pointer(type: string, x: number, y: number, button = 0): MouseEvent {
   return event;
 }
 
-function key(name: string): void {
-  window.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
+function key(name: string, { shiftKey = false, target = window as EventTarget } = {}): KeyboardEvent {
+  const event = new KeyboardEvent("keydown", { key: name, shiftKey, bubbles: true, cancelable: true });
+  target.dispatchEvent(event);
+  return event;
 }
 
 describe("selectArea", () => {
@@ -386,5 +388,141 @@ describe("selectArea's size label", () => {
     const { style } = measure();
     expect(style.direction).toBe("ltr");
     expect(style.pointerEvents).toBe("none");
+  });
+});
+
+describe("selectArea's arrow keys", () => {
+  /** The width the worker crops from the last area sent, at `density` over a window 800 by 600. */
+  const cropped = (density: number) => {
+    const [start, end] = sent() as [{ x: number; y: number }, { x: number; y: number }];
+    const viewport = { width: 800, height: 600 };
+    const image = { width: 800 * density, height: 600 * density };
+    const box = cropBox(selectionRect(start, end, viewport)!, viewport, image, density);
+    return `${box.width} × ${box.height}`;
+  };
+
+  it("move the dragged corner one saved pixel per press, and release sends it", () => {
+    const label = measure();
+    pointer("pointerdown", 100, 100);
+    pointer("pointermove", 500, 300);
+    expect(label.says()).toBe("400 × 200");
+    key("ArrowRight");
+    expect(label.says()).toBe("401 × 200");
+    key("ArrowDown");
+    key("ArrowDown");
+    key("ArrowUp");
+    key("ArrowLeft");
+    key("ArrowLeft");
+    expect(label.says()).toBe("399 × 201");
+    pointer("pointerup", 500, 300);
+    expect(sent()).toEqual([
+      { x: 100, y: 100 },
+      { x: 499, y: 301 },
+    ]);
+  });
+
+  it("move ten pixels with Shift", () => {
+    const label = measure();
+    pointer("pointerdown", 100, 100);
+    pointer("pointermove", 500, 300);
+    key("ArrowUp", { shiftKey: true });
+    expect(label.says()).toBe("400 × 190");
+    key("ArrowRight", { shiftKey: true });
+    expect(label.says()).toBe("410 × 190");
+  });
+
+  it("keep their shift while the pointer moves, and forget it on the next press", () => {
+    const label = measure();
+    pointer("pointerdown", 100, 100);
+    pointer("pointermove", 500, 300);
+    key("ArrowRight");
+    key("ArrowRight");
+    pointer("pointermove", 600, 350);
+    expect(label.says()).toBe("502 × 250");
+    pointer("pointerup", 601, 350);
+    expect(sent()).toEqual([
+      { x: 100, y: 100 },
+      { x: 603, y: 350 },
+    ]);
+    const again = measure();
+    pointer("pointerdown", 100, 100);
+    pointer("pointermove", 500, 300);
+    expect(again.says()).toBe("400 × 200");
+  });
+
+  it("add exactly one pixel per press at a fractional density, as the crop counts it", () => {
+    vi.stubGlobal("devicePixelRatio", 1.25);
+    const label = measure();
+    pointer("pointerdown", 101, 102);
+    pointer("pointermove", 203, 204);
+    const widths = [Number(label.says().split(" ")[0])];
+    for (let press = 0; press < 10; press++) {
+      key("ArrowRight");
+      widths.push(Number(label.says().split(" ")[0]));
+    }
+    expect(widths.slice(1).map((width, press) => width - widths[press]!)).toEqual(Array(10).fill(1));
+    const says = label.says();
+    pointer("pointerup", 203, 204);
+    expect(cropped(1.25)).toBe(says);
+  });
+
+  it("stop the corner at the edges of the window, and come back at the first press", () => {
+    const label = measure();
+    pointer("pointerdown", 700, 500);
+    pointer("pointermove", 2000, 2000);
+    expect(label.says()).toBe("100 × 100");
+    key("ArrowRight");
+    key("ArrowDown", { shiftKey: true });
+    expect(label.says()).toBe("100 × 100");
+    key("ArrowLeft");
+    key("ArrowUp");
+    expect(label.says()).toBe("99 × 99");
+    pointer("pointerup", 2000, 2000);
+    expect(sent()).toEqual([
+      { x: 700, y: 500 },
+      { x: 799, y: 599 },
+    ]);
+
+    const top = measure();
+    pointer("pointerdown", 100, 100);
+    pointer("pointermove", 0, 0);
+    key("ArrowLeft");
+    key("ArrowUp");
+    expect(top.says()).toBe("100 × 100");
+    pointer("pointerup", 0, 0);
+
+    // Moved out by the keys first, then by the pointer: the first press back still shows.
+    const pushed = measure();
+    pointer("pointerdown", 700, 500);
+    pointer("pointermove", 790, 590);
+    key("ArrowRight", { shiftKey: true });
+    key("ArrowRight", { shiftKey: true });
+    pointer("pointermove", 2000, 2000);
+    expect(pushed.says()).toBe("100 × 100");
+    key("ArrowLeft");
+    expect(pushed.says()).toBe("99 × 100");
+  });
+
+  it("never reach the page, and move nothing before a rectangle shows", () => {
+    const card = place("div", [100, 100, 200, 150]);
+    const page = vi.fn();
+    document.body.addEventListener("keydown", page);
+    const label = measure();
+    for (const name of ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"]) {
+      expect(key(name, { target: document.body }).defaultPrevented).toBe(true);
+    }
+    expect(key(" ", { target: document.body }).defaultPrevented).toBe(false);
+    expect(page).toHaveBeenCalledTimes(1);
+
+    pointer("pointerdown", 150, 150);
+    key("ArrowRight", { target: card });
+    key("ArrowDown", { target: card, shiftKey: true });
+    expect(label.says()).toBe("none");
+    pointer("pointerup", 151, 150);
+    expect(sent()).toEqual([
+      { x: 100, y: 100 },
+      { x: 300, y: 250 },
+    ]);
+    document.body.removeEventListener("keydown", page);
   });
 });
