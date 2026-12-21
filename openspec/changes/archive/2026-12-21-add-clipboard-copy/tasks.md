@@ -64,6 +64,7 @@
   - tdd: no — needs a real desktop clipboard
   - Acceptance: every paste shows the capture, "✓" appears each time, and no file is saved while the switch is on.
   - Result, 2026-12-21, Chrome on Linux: turning the switch on made Chrome ask "It could: Modify data you copy and paste", with the menu no longer in view. After Allow, the visible part, a selection and an entire page were pasted into another application, each showing the capture. The tester reported that it works, without separate notes for the shortcuts or for turning the switch off; those rest on the automated tests and the headless run in 6.1.
-- [ ] 6.3 Every CI check is green on the pull request.
+- [x] 6.3 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
+  - Result: `ci` passed on `90dd614`, pull request 10.
