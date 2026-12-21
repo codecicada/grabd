@@ -42,6 +42,8 @@
     held, and reported "it works". The saved image they sent is the part of the page they chose,
     with neither the label nor the rectangle in it. This is the first run with a real keyboard
     and a real mouse; the size match itself rests on 3.2.
-- [ ] 3.4 Every CI check is green on the pull request.
+- [x] 3.4 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
+  - Result (2026-12-21): on pull request #13, head `2849e45`, the one required check `ci` reads
+    success and the merge state is CLEAN.
