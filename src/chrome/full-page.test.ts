@@ -4,13 +4,13 @@ import type { Slice } from "../core/full-page";
 import { preparePage, restorePage, scrollPage } from "../full-page/page";
 import { captureEntirePage } from "./full-page";
 
-const stitched = vi.hoisted(() => ({ size: [] as number[][], slices: [] as Slice[] }));
+const stitched = vi.hoisted(() => ({ size: [] as number[][], slices: [] as Slice[], url: undefined as string | undefined }));
 vi.mock("./stitch", () => ({
   createStitcher: (width: number, height: number) => {
     const part = stitched.size.push([width, height]);
     return {
       add: async (_dataUrl: string, slice: Slice) => void stitched.slices.push(slice),
-      toDataUrl: async () => `data:image/png;base64,PART${part}`,
+      toDataUrl: async () => stitched.url ?? `data:image/png;base64,PART${part}`,
     };
   },
 }));
@@ -40,6 +40,7 @@ beforeEach(() => {
   fake.captureSize = { width: 1600, height: 1200 };
   stitched.size = [];
   stitched.slices = [];
+  stitched.url = undefined;
   time = 10_000;
   waits = [];
 });
@@ -164,6 +165,29 @@ describe("captureEntirePage", () => {
     expect(await captureEntirePage(tab, new Date(), wait, clock)).toBe("refused");
     expect(stitched.size).toHaveLength(2);
     expect(fake.downloads).toEqual([]);
+  });
+
+  it("copies the whole page and saves no file when copying is on", async () => {
+    fake.granted.add("clipboardWrite");
+    stitched.url = "data:image/png;base64,UEFHRQ==";
+    const tab = fake.addTab({ url: "https://example.com/", active: true });
+    page(1500);
+    expect(await captureEntirePage(tab, new Date(), wait, clock)).toBe("copied");
+    expect(fake.copies).toEqual(["data:image/png;base64,UEFHRQ=="]);
+    expect(fake.downloads).toEqual([]);
+  });
+
+  it("saves every part and copies none when copying is on", async () => {
+    fake.granted.add("clipboardWrite");
+    stitched.url = "data:image/png;base64,UEFHRQ==";
+    const tab = fake.addTab({ url: "https://example.com/", active: true });
+    page(20_000);
+    expect(await captureEntirePage(tab, new Date(2026, 11, 19, 21, 40, 5), wait, clock)).toBe("saved");
+    expect(fake.copies).toEqual([]);
+    expect(fake.downloads.map((d) => d.filename)).toEqual([
+      "grabd-example.com-2026-12-19-214005-1.png",
+      "grabd-example.com-2026-12-19-214005-2.png",
+    ]);
   });
 
   it("ignores a second request while one runs", async () => {

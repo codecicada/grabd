@@ -1,11 +1,12 @@
 # Privacy policy
 
-Effective 19 December 2026. Applies to the grabd Chrome extension.
+Effective 21 December 2026. Applies to the grabd Chrome extension. What it says about copying
+applies from version 0.2.0; earlier versions cannot copy.
 
 ## In short
 
-grabd turns what you see into a PNG in your Downloads folder. It collects nothing, keeps
-nothing and sends nothing anywhere. Nobody, including the developer, can see what you
+grabd turns what you see into a PNG in your Downloads folder, or on your clipboard if you
+turn that on. It collects nothing, keeps nothing and sends nothing anywhere. Nobody, including the developer, can see what you
 capture.
 
 ## What grabd does with a capture
@@ -15,22 +16,31 @@ that tab. It joins or crops the image on your device and saves it as a PNG to yo
 Downloads folder, named after the site's host name and the date and time. Then it lets go
 of the image.
 
+If you turn on "Copy instead of save", grabd puts the PNG on your clipboard instead, and saves
+no file. A page that needs several PNGs, or a copy Chrome refuses, still goes to your Downloads
+folder. What is on your clipboard can be read by the apps you paste into, and your system may
+keep a clipboard history or sync it: grabd has no part in that.
+
 grabd does not read the content of a page. For Selection and Entire page it draws the
 selection rectangle or scrolls the page, and puts the page back as it was.
 
 ## What grabd does not do
 
 - It makes no network request. There is no server.
-- It stores nothing: no history of captures, no settings, no list of sites.
+- It stores nothing: no history of captures, no settings, no list of sites. The copy switch is
+  only whether Chrome says you granted the `clipboardWrite` permission.
+- It never reads your clipboard.
 - It has no account, no sync, no analytics, no crash reporting and no ads.
 - It does not sell, share or transfer anything, and does not use a capture for anything
-  other than saving it where you asked.
+  other than saving or copying it as you asked.
 
 ## Permissions
 
 - `activeTab`: capture the tab you clicked grabd on or pressed a shortcut in, and read its
   address for the file name. Chrome grants it for that tab only, after your click.
 - `downloads`: save the PNG to your Downloads folder.
+- `clipboardWrite`: put the PNG on your clipboard. Optional: Chrome asks you for it when you turn
+  on "Copy instead of save", and turning that off gives it back.
 - `scripting`: draw the selection rectangle, or scroll the page for an entire-page
   capture, on the tab you chose, only after you pick a mode or press its shortcut.
 
@@ -39,7 +49,8 @@ grabd asks for no host permissions: it cannot run on a site unless you call it t
 ## Deleting your data
 
 grabd keeps no data. Your screenshots are ordinary files in your Downloads folder; delete
-them as you would any other file.
+them as you would any other file. A copied screenshot stays on your clipboard until you copy
+something else.
 
 ## Changes
 

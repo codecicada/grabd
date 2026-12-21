@@ -1,7 +1,8 @@
 # Chrome Web Store listing
 
 Text for each field of the store dashboard. Keep it in step with the README and
-`public/manifest.json`; change it here first, then paste.
+`public/manifest.json`; change it here first, then paste. The text about copying is for 0.2.0:
+paste it with that version, not before.
 
 ## Store listing tab
 
@@ -26,6 +27,8 @@ Click the grabd button and pick a mode, or press its shortcut:
 Entire page also handles web apps that scroll a panel inside the page, like mail and file managers, and pages taller than one image may be, which it saves as numbered parts.
 
 Files are named after the site and the time, like grabd-example.com-2026-12-19-214005.png. No dialog, no editor.
+
+Want to paste instead? Turn on "Copy instead of save" in the menu, and screenshots go to the clipboard. Chrome asks for your permission first. Pages that need several images are still saved as files.
 
 grabd stays small on purpose:
 • No account, no sync, no analytics, no ads.
@@ -61,7 +64,7 @@ https://github.com/codecicada/grabd/issues
 
 **Single purpose**
 
-grabd saves a screenshot of the current tab, its visible part, a selected area or the entire page, as a PNG in the user's Downloads folder.
+grabd saves a screenshot of the current tab, its visible part, a selected area or the entire page, as a PNG in the user's Downloads folder, or copies it to the clipboard when the user turns that on.
 
 **Permission justification**
 
@@ -69,6 +72,7 @@ grabd saves a screenshot of the current tab, its visible part, a selected area o
 |---|---|
 | `activeTab` | Captures the tab the user clicked grabd on or pressed a shortcut in, and reads its address for the file name. Granted for that tab only, after the user's action. |
 | `downloads` | Saves the PNG to the user's Downloads folder, under a name made of the site and the time. |
+| `clipboardWrite` | Optional, requested only when the user turns on "Copy instead of save" in the menu. Writes the PNG of the capture the user asked for to the clipboard. grabd never reads the clipboard, and turning the switch off removes the permission. |
 | `scripting` | After the user picks Selection or Entire page, injects grabd's own script into that tab to draw the selection rectangle, or to scroll the page screen by screen and put it back. No host permissions: it runs only on the tab `activeTab` grants. |
 
 **Remote code**
@@ -78,7 +82,8 @@ No, I am not using remote code. All JavaScript ships in the package.
 **Data usage**
 
 grabd handles the image of the page the user captures and that page's address, on the
-device only: the image goes to a file in Downloads and the address into its name. Nothing
+device only: the image goes to a file in Downloads and the address into its name, or the image
+alone goes to the clipboard when the user turned copying on. Nothing
 is stored by the extension and nothing is sent off the device. The form asks which data
 types are collected; declaring **Website content** is the cautious answer, since grabd
 makes an image of the page, even though nothing leaves the browser. Leave every other

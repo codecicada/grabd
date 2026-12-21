@@ -18,6 +18,19 @@ describe("release versions", () => {
   });
 });
 
+describe("manifest", () => {
+  const { permissions, optional_permissions, minimum_chrome_version } = JSON.parse(manifest) as chrome.runtime.ManifestV3;
+
+  it("keeps copying optional, so an update asks for no new permission", () => {
+    expect(permissions).toEqual(["activeTab", "downloads", "scripting"]);
+    expect(optional_permissions).toEqual(["clipboardWrite"]);
+  });
+
+  it("needs Chrome 157, the first whose workers can write to the clipboard", () => {
+    expect(minimum_chrome_version).toBe("157");
+  });
+});
+
 describe("versionMismatch", () => {
   it("accepts one version everywhere", () => {
     expect(versionMismatch({ packageJson: "0.1.0", manifest: "0.1.0", changelog: "0.1.0" })).toBeUndefined();

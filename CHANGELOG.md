@@ -4,6 +4,19 @@ Notable changes to grabd, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- "Copy instead of save", a switch in the menu, off by default: captures go to the clipboard
+  instead of Downloads, in every mode, and a green "✓" on the button confirms each copy. Chrome
+  asks for the optional `clipboardWrite` permission when you turn it on. A page saved in several
+  PNGs still goes to Downloads.
+
+### Changed
+
+- grabd needs Chrome 157 or later; it needed 121.
+
 ## [0.1.0] - Unreleased
 
 ### Added

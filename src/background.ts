@@ -1,7 +1,7 @@
-import { flagRefused } from "./chrome/badge";
+import { flagCopied, flagRefused } from "./chrome/badge";
 import { captureVisible } from "./chrome/capture";
-import { captureEntirePage } from "./chrome/full-page";
-import { finishSelection, startSelection, type SelectionMessage } from "./chrome/selection";
+import { captureEntirePage, type EntireResult } from "./chrome/full-page";
+import { finishSelection, startSelection, type FinishResult, type SelectionMessage, type StartResult } from "./chrome/selection";
 import type { Mode } from "./core/mode";
 
 /** The message the popup sends when the user picks a mode. */
@@ -44,14 +44,20 @@ async function captureActiveTab(mode: Mode): Promise<void> {
       : mode === "selection"
         ? await startSelection(tab)
         : await captureEntirePage(tab, now);
+  await flagResult(result);
+}
+
+/** Shows how a capture ended. A saved one needs no badge: Chrome shows the download. */
+async function flagResult(result: StartResult | FinishResult | EntireResult): Promise<void> {
   if (result === "refused") await flagRefused();
+  if (result === "copied") await flagCopied();
 }
 
 async function saveSelection(
   message: SelectionMessage,
   tab: { windowId: number; url?: string },
 ): Promise<void> {
-  if ((await finishSelection(message, tab, new Date())) === "refused") await flagRefused();
+  await flagResult(await finishSelection(message, tab, new Date()));
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

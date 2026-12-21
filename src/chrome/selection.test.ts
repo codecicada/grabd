@@ -62,6 +62,17 @@ describe("finishSelection", () => {
     ]);
   });
 
+  it("copies the selected area and saves no file when copying is on", async () => {
+    fake.granted.add("clipboardWrite");
+    fake.captureSize = { width: 1600, height: 1200 };
+    vi.mocked(cropPng).mockResolvedValueOnce("data:image/png;base64,Q1JPUA==");
+    const tab = fake.addTab({ url: "https://example.com/" });
+    expect(await finishSelection(drag([10, 20], [110, 70]), tab, at)).toBe("copied");
+    expect(vi.mocked(cropPng).mock.calls[0]?.[1]).toEqual({ x: 20, y: 40, width: 200, height: 100 });
+    expect(fake.copies).toEqual(["data:image/png;base64,Q1JPUA=="]);
+    expect(fake.downloads).toEqual([]);
+  });
+
   it("saves nothing for a click or a tiny drag", async () => {
     fake.captureSize = { width: 800, height: 600 };
     const tab = fake.addTab({ url: "https://example.com/" });

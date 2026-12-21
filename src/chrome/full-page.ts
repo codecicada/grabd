@@ -2,11 +2,11 @@ import { isCapturable } from "../core/capturable";
 import { deviceArea, imageParts, nextCaptureDelay, screenOffsets, splitSlice, stitchSlice } from "../core/full-page";
 import { pngSize } from "../core/png";
 import { preparePage, restorePage, scrollPage, type PageMetrics } from "../full-page/page";
-import { savePng } from "./capture";
+import { deliverPng, savePng, type CaptureResult } from "./capture";
 import { createStitcher, type Stitcher } from "./stitch";
 
 /** "busy": another capture is running. */
-export type EntireResult = "saved" | "refused" | "busy";
+export type EntireResult = CaptureResult | "busy";
 
 const PROGRESS_COLOR = "#2563eb";
 
@@ -16,9 +16,9 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 /**
  * Captures the whole of `tab`: scrolls it screen by screen, captures each screen at the pace
- * Chrome allows, joins them into one PNG, or into several when the page is taller than one image may be, and
- * saves them. The page is put back as it was, whatever
- * happens. "refused", with nothing saved, when Chrome refuses the script or a capture, or when
+ * Chrome allows, and joins them. One PNG is copied or saved; when the page is taller than one
+ * image may be, its several PNGs are always saved, since the clipboard holds one image. The
+ * page is put back as it was, whatever happens. "refused", with nothing copied or saved, when Chrome refuses the script or a capture, or when
  * the user leaves the tab. `wait` and `clock` are there for tests.
  */
 export async function captureEntirePage(
@@ -39,10 +39,10 @@ export async function captureEntirePage(
       parts = null;
     }
     if (parts === null) return "refused";
-    // Saved only now, so a capture stopped midway leaves nothing in Downloads.
-    for (const [index, dataUrl] of parts.entries()) {
-      await savePng(dataUrl, tab.url, now, parts.length > 1 ? index + 1 : undefined);
-    }
+    // Delivered only now, so a capture stopped midway leaves nothing behind.
+    const [only] = parts;
+    if (parts.length === 1 && only !== undefined) return await deliverPng(only, tab.url, now);
+    for (const [index, dataUrl] of parts.entries()) await savePng(dataUrl, tab.url, now, index + 1);
     return "saved";
   } finally {
     await chrome.action.setBadgeText({ text: "" });

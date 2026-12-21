@@ -16,8 +16,8 @@ credits you unless you ask otherwise.
 
 ## Scope
 
-grabd captures the tab the user calls it on, saves a PNG to Downloads, stores nothing and
-makes no network request. Reports that matter most: a way for a web page or another
+grabd captures the tab the user calls it on, saves a PNG to Downloads, or copies it to the
+clipboard when the user turned copying on, stores nothing and makes no network request. Reports that matter most: a way for a web page or another
 extension to trigger a capture, read a capture, or run code in grabd's worker; a capture
 of a tab the user did not call grabd on; a page left changed after a capture; or any
 request grabd sends off the device.

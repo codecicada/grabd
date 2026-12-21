@@ -21,6 +21,30 @@ describe("fake chrome", () => {
     expect(fake.badge.text).toBe("!");
   });
 
+  it("grants, declines and gives back an optional permission", async () => {
+    const copy = { permissions: ["clipboardWrite" as const] };
+    expect(await chrome.permissions.contains(copy)).toBe(false);
+    expect(await chrome.permissions.request(copy)).toBe(true);
+    expect(await chrome.permissions.contains(copy)).toBe(true);
+    await chrome.permissions.remove(copy);
+    expect(await chrome.permissions.contains(copy)).toBe(false);
+    fake.declinePermissions();
+    expect(await chrome.permissions.request(copy)).toBe(false);
+    expect(await chrome.permissions.contains(copy)).toBe(false);
+    expect(fake.permissionRequests).toEqual(["clipboardWrite", "clipboardWrite"]);
+  });
+
+  it("records a PNG written to the clipboard, and refuses it without the permission or when told to", async () => {
+    const png = () => [new ClipboardItem({ "image/png": new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }) })];
+    await expect(navigator.clipboard.write(png())).rejects.toThrow("denied");
+    fake.granted.add("clipboardWrite");
+    await navigator.clipboard.write(png());
+    expect(fake.copies).toEqual(["data:image/png;base64,AQID"]);
+    fake.refuseCopies();
+    await expect(navigator.clipboard.write(png())).rejects.toThrow("denied");
+    expect(fake.copies).toHaveLength(1);
+  });
+
   it("rejects captures when told to, like Chrome on a protected page", async () => {
     fake.refuseCaptures();
     await expect(chrome.tabs.captureVisibleTab(1, { format: "png" })).rejects.toThrow();
