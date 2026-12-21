@@ -12,9 +12,12 @@ Notable changes to grabd, newest first. The format follows
   instead of Downloads, in every mode, and a green "✓" on the button confirms each copy. Chrome
   asks for the optional `clipboardWrite` permission when you turn it on. A page saved in several
   PNGs still goes to Downloads.
+- Selection outlines the element under the pointer, and a click captures it.
 
 ### Changed
 
+- In Selection, a click no longer cancels, except on the page's background. Escape and
+  right-click still do.
 - grabd needs Chrome 157 or later; it needed 121.
 
 ## [0.1.0] - Unreleased

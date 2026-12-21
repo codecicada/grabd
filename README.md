@@ -13,7 +13,7 @@ Get grabd from the
 ## What it does
 
 - **Visible part** — what you see in the window.
-- **Selection** — drag a rectangle; grabd keeps only that.
+- **Selection** — click an element, or drag a rectangle; grabd keeps only that.
 - **Entire page** — the whole page, top to bottom, in one image.
 
 Screenshots go straight to your Downloads folder as
@@ -31,8 +31,10 @@ Click the grabd button and pick a mode, or press the mode's shortcut:
 | Selection | Alt+Shift+S |
 | Entire page | Alt+Shift+F |
 
-For a selection, the page dims: drag a rectangle and let go, and grabd saves that area.
-Escape, a right-click or a plain click cancels.
+For a selection, the page dims and the element under the pointer is outlined: click to save
+exactly that, or drag a rectangle and let go to save that area. Text gives its paragraph; for
+the whole card around it, point at the card's edge. Only the part in view is saved. Escape, a
+right-click or a click on the page's background cancels.
 
 For the entire page, the page scrolls by itself, about two screens a second, and the grabd
 button counts the screens. Bars that stay in place, like a fixed header, appear once, at the
@@ -63,7 +65,7 @@ your computer.
 |---|---|
 | `activeTab` | Capture the tab you clicked grabd on, or pressed a shortcut in, and read its address for the file name. Nothing else. |
 | `downloads` | Save the PNG to your Downloads folder. |
-| `scripting` | Draw the selection rectangle, or scroll the page for the entire page, on the tab you chose. It runs only after you pick a mode or press its shortcut. |
+| `scripting` | Outline the element under the pointer and draw the selection rectangle, or scroll the page for the entire page, on the tab you chose. It runs only after you pick a mode or press its shortcut. |
 | `clipboardWrite` | Optional: Chrome asks only when you turn on **Copy instead of save**, and turning it off gives it back. Put the PNG on the clipboard. grabd cannot read the clipboard. |
 
 No host permissions. grabd never reads a page you did not ask it to capture, and never

@@ -1,8 +1,8 @@
 # Chrome Web Store listing
 
 Text for each field of the store dashboard. Keep it in step with the README and
-`public/manifest.json`; change it here first, then paste. The text about copying is for 0.2.0:
-paste it with that version, not before.
+`public/manifest.json`; change it here first, then paste. The text about copying and
+clicking an element is for 0.2.0: paste it with that version, not before.
 
 ## Store listing tab
 
@@ -21,7 +21,7 @@ grabd takes a screenshot of the tab you are on and saves it as a PNG in your Dow
 
 Click the grabd button and pick a mode, or press its shortcut:
 • Visible part (Alt+Shift+V): what the window shows.
-• Selection (Alt+Shift+S): drag a rectangle over the page; it saves when you let go. Escape, right-click or a plain click cancels.
+• Selection (Alt+Shift+S): click an element to capture exactly that, or drag a rectangle over the page. Escape, right-click or a click on the page's background cancels.
 • Entire page (Alt+Shift+F): the page scrolls by itself and is saved whole. Bars that stay in place appear once, and the page goes back to where you were.
 
 Entire page also handles web apps that scroll a panel inside the page, like mail and file managers, and pages taller than one image may be, which it saves as numbered parts.
@@ -73,7 +73,7 @@ grabd saves a screenshot of the current tab, its visible part, a selected area o
 | `activeTab` | Captures the tab the user clicked grabd on or pressed a shortcut in, and reads its address for the file name. Granted for that tab only, after the user's action. |
 | `downloads` | Saves the PNG to the user's Downloads folder, under a name made of the site and the time. |
 | `clipboardWrite` | Optional, requested only when the user turns on "Copy instead of save" in the menu. Writes the PNG of the capture the user asked for to the clipboard. grabd never reads the clipboard, and turning the switch off removes the permission. |
-| `scripting` | After the user picks Selection or Entire page, injects grabd's own script into that tab to draw the selection rectangle, or to scroll the page screen by screen and put it back. No host permissions: it runs only on the tab `activeTab` grants. |
+| `scripting` | After the user picks Selection or Entire page, injects grabd's own script into that tab to outline the element under the pointer and draw the selection rectangle, or to scroll the page screen by screen and put it back. No host permissions: it runs only on the tab `activeTab` grants. |
 
 **Remote code**
 

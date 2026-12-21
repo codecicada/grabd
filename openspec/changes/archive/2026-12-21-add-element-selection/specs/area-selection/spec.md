@@ -1,0 +1,99 @@
+## MODIFIED Requirements
+
+### Requirement: Drag a rectangle to choose the area
+While the selection overlay is shown, the page SHALL be dimmed except for the rectangle the user drags or, before a drag, the element under the pointer, under a crosshair cursor, with no text. Releasing the mouse after a drag SHALL save that area of the window and remove the overlay.
+
+#### Scenario: Drag and release saves the area
+- **GIVEN** the selection overlay is shown
+- **WHEN** the user drags from one point to another and releases the mouse
+- **THEN** grabd saves a PNG of exactly the area between the two points
+- **AND** the overlay is gone
+
+#### Scenario: Drag in any direction
+- **WHEN** the user drags up and to the left instead of down and to the right
+- **THEN** grabd saves the same area as the drag in the other direction
+
+#### Scenario: Overlay is not in the image
+- **WHEN** a selection is saved
+- **THEN** the PNG shows the page without the dimming, the rectangle or the outline
+
+#### Scenario: Selection at full pixel density
+- **GIVEN** a screen with a device pixel ratio of 2
+- **WHEN** the user saves a selection 100 by 50 CSS pixels
+- **THEN** the PNG is 200 by 100 pixels
+
+## ADDED Requirements
+
+### Requirement: Click an element to choose it
+Before a drag, the overlay SHALL outline the innermost element under the pointer. A click SHALL save exactly that element's part in view, as a drag around it would, and remove the overlay. A press that moves under 4 CSS pixels both ways is a click.
+
+#### Scenario: Pointer moves over the page
+- **GIVEN** the selection overlay is shown
+- **WHEN** the user moves the pointer from one element to another
+- **THEN** the outline moves to the second element
+
+#### Scenario: Click saves the element
+- **GIVEN** an element is outlined
+- **WHEN** the user clicks, moving the mouse 3 CSS pixels or less
+- **THEN** grabd saves a PNG of that element
+- **AND** the overlay is gone
+
+#### Scenario: Click before the pointer has moved
+- **GIVEN** the overlay was opened with the shortcut and the pointer has not moved since
+- **WHEN** the user clicks
+- **THEN** grabd saves the element under the pointer
+
+#### Scenario: Drag from an outlined element
+- **GIVEN** an element is outlined
+- **WHEN** the user presses the mouse on it and drags
+- **THEN** the outline gives way to the dragged rectangle, and that rectangle is saved
+
+### Requirement: The outline shows what is saved
+The outline SHALL cover only what the user can see of the element: it SHALL stop at the edges of the window and of any panel that scrolls or hides part of the element. An icon drawn in SVG, a frame and a web component SHALL each count as one element. An element with under 4 CSS pixels in view, wide or high, SHALL have no outline.
+
+#### Scenario: Element larger than the window
+- **GIVEN** an element taller than the window
+- **WHEN** the user clicks it
+- **THEN** the PNG shows the part in view
+
+#### Scenario: Content of a scrolling panel
+- **GIVEN** a list 900 CSS pixels tall inside a scrolling panel 120 tall
+- **WHEN** the user clicks the list
+- **THEN** the PNG stops at the edges of the panel
+
+#### Scenario: SVG icon
+- **WHEN** the pointer is over one line of an SVG icon
+- **THEN** the whole icon is outlined
+
+### Requirement: Cancel captures nothing
+Escape, a right-click, a click on the blank page, or a drag under 4 CSS pixels wide or high SHALL remove the overlay and save nothing. The page is blank where nothing is outlined, which includes the page itself and an element that fills the window.
+
+#### Scenario: Escape cancels
+- **GIVEN** the selection overlay is shown
+- **WHEN** the user presses Escape, during a drag or before one
+- **THEN** the overlay is gone and no file is saved
+
+#### Scenario: Right-click cancels
+- **GIVEN** the selection overlay is shown
+- **WHEN** the user presses the right mouse button
+- **THEN** the overlay is gone, no file is saved and no context menu opens
+
+#### Scenario: Click on the blank page
+- **GIVEN** the pointer is on the page's background, and nothing is outlined
+- **WHEN** the user clicks
+- **THEN** the overlay is gone and no file is saved
+
+#### Scenario: Thin drag
+- **WHEN** the user drags 300 CSS pixels across and 2 down
+- **THEN** the overlay is gone and no file is saved
+
+#### Scenario: One overlay at a time
+- **GIVEN** the selection overlay is shown
+- **WHEN** the user starts a selection again
+- **THEN** the page still shows one overlay
+
+## REMOVED Requirements
+
+### Requirement: Cancel saves nothing
+**Reason**: a click now captures the element under the pointer, so "A click is not a selection" no longer holds.
+**Migration**: "Cancel captures nothing" keeps the other ways to cancel, and a click on the blank page.

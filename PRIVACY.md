@@ -1,7 +1,7 @@
 # Privacy policy
 
 Effective 21 December 2026. Applies to the grabd Chrome extension. What it says about copying
-applies from version 0.2.0; earlier versions cannot copy.
+and about clicking an element applies from version 0.2.0; earlier versions do neither.
 
 ## In short
 
@@ -21,8 +21,9 @@ no file. A page that needs several PNGs, or a copy Chrome refuses, still goes to
 folder. What is on your clipboard can be read by the apps you paste into, and your system may
 keep a clipboard history or sync it: grabd has no part in that.
 
-grabd does not read the content of a page. For Selection and Entire page it draws the
-selection rectangle or scrolls the page, and puts the page back as it was.
+grabd does not read the content of a page. For Selection it looks up where the element under
+your pointer is and how large it is, to outline it, and draws the selection rectangle. For
+Entire page it scrolls the page. It then puts the page back as it was.
 
 ## What grabd does not do
 
@@ -41,8 +42,9 @@ selection rectangle or scrolls the page, and puts the page back as it was.
 - `downloads`: save the PNG to your Downloads folder.
 - `clipboardWrite`: put the PNG on your clipboard. Optional: Chrome asks you for it when you turn
   on "Copy instead of save", and turning that off gives it back.
-- `scripting`: draw the selection rectangle, or scroll the page for an entire-page
-  capture, on the tab you chose, only after you pick a mode or press its shortcut.
+- `scripting`: outline the element under your pointer and draw the selection rectangle,
+  or scroll the page for an entire-page capture, on the tab you chose, only after you
+  pick a mode or press its shortcut.
 
 grabd asks for no host permissions: it cannot run on a site unless you call it there.
 
