@@ -29,9 +29,10 @@
   - tdd: no — needs a real browser
   - Acceptance: each works; Windows is recorded as not tried.
   - Result (2026-12-21): the operator loaded `/tmp/grabd-0.2.0`, unzipped from the `grabd-0.2.0.zip` above, in Chrome on Linux and reported that it works; their captures of a site's projects page, a full page, a part and an element, came out right. Windows was not tried.
-- [ ] 2.4 Every CI check is green on the pull request.
+- [x] 2.4 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
+  - Result: run 50940608034 on `753db10` (pull request #15): `ci`, the one required check, `success`; merge state `CLEAN`.
 
 ## After the merge
 
