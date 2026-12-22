@@ -4,7 +4,7 @@ Notable changes to grabd, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## [0.2.0] - 2026-12-21
 
 ### Added
 
@@ -28,7 +28,7 @@ Notable changes to grabd, newest first. The format follows
   from before: its edges are now rounded at the page's exact density.
 - grabd needs Chrome 157 or later; it needed 121.
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-20
 
 ### Added
 
