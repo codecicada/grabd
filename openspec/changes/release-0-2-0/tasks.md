@@ -25,9 +25,10 @@
   - tdd: no — a check against Chrome
   - Acceptance: both give the same warnings.
   - Result (2026-12-21): headless Chrome 159 gives `["Manage your downloads"]` for both. As a check of the check, the 0.2.0 manifest with `clipboardWrite` made required gives `["Modify data you copy and paste", "Manage your downloads"]`.
-- [ ] 2.3 By hand, the operator unzips `grabd-0.2.0.zip`, loads it unpacked in Chrome on Linux, and tries each mode, the copy switch, a clicked element, the size label and the arrow keys.
+- [x] 2.3 By hand, the operator unzips `grabd-0.2.0.zip`, loads it unpacked in Chrome on Linux, and tries each mode, the copy switch, a clicked element, the size label and the arrow keys.
   - tdd: no — needs a real browser
   - Acceptance: each works; Windows is recorded as not tried.
+  - Result (2026-12-21): the operator loaded `/tmp/grabd-0.2.0`, unzipped from the `grabd-0.2.0.zip` above, in Chrome on Linux and reported that it works; their captures of a site's projects page, a full page, a part and an element, came out right. Windows was not tried.
 - [ ] 2.4 Every CI check is green on the pull request.
   - tdd: no — the CI run is the check
   - Acceptance: each check by name passes on the head commit.
