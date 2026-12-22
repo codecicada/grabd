@@ -21,3 +21,10 @@ export function versionMismatch(versions: {
   }
   return undefined;
 }
+
+/** The versions whose `## [x.y.z]` heading lacks its ` - YYYY-MM-DD` date. */
+export function undatedReleases(changelog: string): string[] {
+  return [...changelog.matchAll(/^## \[([^\]]+)\](.*)$/gm)]
+    .filter(([, , rest]) => !/^ - \d{4}-\d{2}-\d{2}\s*$/.test(rest ?? ""))
+    .map(([, version]) => version ?? "");
+}

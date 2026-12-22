@@ -2,11 +2,15 @@ import { describe, expect, it } from "vitest";
 import changelog from "../CHANGELOG.md?raw";
 import packageJson from "../package.json?raw";
 import manifest from "../public/manifest.json?raw";
-import { newestChangelogVersion, versionMismatch } from "./release";
+import { newestChangelogVersion, undatedReleases, versionMismatch } from "./release";
 
 const versionOf = (json: string) => (JSON.parse(json) as { version: string }).version;
 
 describe("release versions", () => {
+  it("are each dated in the changelog", () => {
+    expect(undatedReleases(changelog)).toEqual([]);
+  });
+
   it("agree across package.json, the manifest and the changelog", () => {
     expect(
       versionMismatch({
@@ -64,5 +68,21 @@ describe("newestChangelogVersion", () => {
 
   it("returns undefined without an entry", () => {
     expect(newestChangelogVersion("# Changelog\n")).toBeUndefined();
+  });
+});
+
+describe("undatedReleases", () => {
+  it("finds nothing when every release has its date", () => {
+    expect(undatedReleases("# Changelog\n\n## [0.2.0] - 2026-12-21\n\n## [0.1.0] - 2026-12-20\n")).toEqual([]);
+  });
+
+  it("names a release left undated, or with something else than a date", () => {
+    expect(
+      undatedReleases("## [0.3.0]\n\n## [0.2.0] - soon\n\n## [0.1.0] - Unreleased\n\n## [0.0.1] - 2026-12-01\n"),
+    ).toEqual(["0.3.0", "0.2.0", "0.1.0"]);
+  });
+
+  it("allows work not yet released, above dated releases", () => {
+    expect(undatedReleases("## Unreleased\n\n### Added\n\n## [0.1.0] - 2026-12-20\n")).toEqual([]);
   });
 });

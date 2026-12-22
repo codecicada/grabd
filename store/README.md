@@ -44,7 +44,13 @@ magick -background none -density 288 assets/icon.svg -filter Lanczos -resize 96x
 ## Uploading a release
 
 1. Check that `package.json`, `public/manifest.json` and `CHANGELOG.md` name the new
-   version (`npm test` fails otherwise).
-2. Run `npm run package` and upload `grabd-<version>.zip` in the dashboard.
-3. Paste any text from `listing.md` that changed, and replace changed images.
+   version, and that its changelog heading is dated (`npm test` fails otherwise); make the
+   date the day the release merges.
+2. On the merged release commit, run `npm run package` and upload `grabd-<version>.zip` in
+   the dashboard.
+3. Paste any text from `listing.md` that changed, in English and in the French listing, and
+   replace changed images.
 4. Submit for review.
+5. Tag the release commit `v<version>`, signed, and push the tag.
+6. Publish a GitHub release for the tag, named `grabd <version>`, with that version's
+   changelog entry as its text and the same `grabd-<version>.zip` attached.
